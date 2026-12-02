@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { LAST_UPDATED, LAST_UPDATED_ES } from '../data/categories'
 import type { Language, Translations } from '../types'
+import { FeedbackButton } from './FeedbackButton'
 import { Header } from './Header'
 import { MaterialIcon } from './MaterialIcon'
 import { QrCodeModal } from './QrCodeModal'
@@ -74,6 +75,10 @@ export function Layout({
                 <span>{t.tutorialButtonLabel}</span>
               </button>
             )}
+            <FeedbackButton
+              subject={t.feedbackSubject}
+              label={language === 'en' ? 'Contact Us' : 'Contáctenos'}
+            />
           </div>
         </div>
       </footer>

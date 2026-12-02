@@ -20,6 +20,17 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     },
   },
   {
+    target: '[data-tour="language-toggle"]',
+    title: {
+      en: 'Change Language Anytime',
+      es: 'Cambie el idioma cuando quiera',
+    },
+    description: {
+      en: 'Tap this button at the top anytime to switch between English and Español.',
+      es: 'Toque este botón arriba en cualquier momento para cambiar entre Español e English.',
+    },
+  },
+  {
     target: '[data-tour="search"]',
     title: {
       en: 'Search Resources',
@@ -78,12 +89,12 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     target: '[data-tour="footer-actions"]',
     preferBottomAnchor: true,
     title: {
-      en: 'Share or Print a PDF',
-      es: 'Comparta o imprima un PDF',
+      en: 'Share, Print, or Contact Us',
+      es: 'Comparta, imprima o contáctenos',
     },
     description: {
-      en: 'Tap QR Code to share this page on another phone, or Print Directory to download a printable PDF.',
-      es: 'Toque Código QR para compartir esta página en otro teléfono, o Imprimir Directorio para descargar un PDF.',
+      en: 'Use QR Code to share on another phone, Print Directory to download a PDF, Tutorial to replay this guide, or Contact Us to send feedback.',
+      es: 'Use Código QR para compartir en otro teléfono, Imprimir Directorio para descargar un PDF, Tutorial para ver esta guía de nuevo, o Contáctenos para enviar comentarios.',
     },
   },
 ]

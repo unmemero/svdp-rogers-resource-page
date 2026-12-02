@@ -1,5 +1,4 @@
 import type { Language, Translations } from '../types'
-import { FeedbackButton } from './FeedbackButton'
 import { LanguageToggle } from './LanguageToggle'
 
 interface HeaderProps {
@@ -38,12 +37,13 @@ export function Header({ language, t, onToggleLanguage }: HeaderProps) {
         </div>
 
         <div className="toolbar flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-          <LanguageToggle
-            language={language}
-            label={t.languageToggleLabel}
-            onToggle={onToggleLanguage}
-          />
-          <FeedbackButton subject={t.feedbackSubject} />
+          <div data-tour="language-toggle">
+            <LanguageToggle
+              language={language}
+              label={t.languageToggleLabel}
+              onToggle={onToggleLanguage}
+            />
+          </div>
         </div>
       </div>
     </header>
