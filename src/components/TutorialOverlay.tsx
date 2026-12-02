@@ -27,7 +27,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     },
     description: {
       en: 'Type a word like "food", "rent", "diapers", or a ZIP code. The list below updates right away to show matching places.',
-      es: 'Escriba una palabra como "comida", "renta", "pañales" o un código postal. La lista de abajo se actualiza al instante con las opciones que coinciden.',
+      es: 'Escriba una palabra como "comida", "renta", "pañales" o un código postal. La lista de abajo se actualiza al instante con las opciones que coinciden con lo que busca.',
     },
   },
   {
