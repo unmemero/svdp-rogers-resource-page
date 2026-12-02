@@ -46,6 +46,10 @@ export interface Translations {
   allCategoriesLabel: string
   categoriesSectionLabel: string
   clearCategoryFilter: string
+  allLocationsLabel: string
+  locationSectionLabel: string
+  clearLocationFilter: string
+  remoteLocationLabel: string
   disclaimerAccuracy: string
   footerAttribution: (lastUpdate: string) => string
   qrButtonLabel: string
@@ -53,4 +57,5 @@ export interface Translations {
   clearAllFilters: string
   downloadPdfLabel: string
   downloadingPdfLabel: string
+  tutorialButtonLabel: string
 }

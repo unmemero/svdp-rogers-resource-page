@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { CATEGORY_SYNONYMS, STOPWORDS } from '../data/categories'
 import type { Language, Resource, SearchNotice } from '../types'
+import { getResourceLocation } from '../utils/location'
 
 function normalizeText(value: string): string {
   return value
@@ -23,18 +24,23 @@ export function useSearch(
   query: string,
   language: Language = 'en',
   selectedCategory: string | null = null,
+  selectedLocation: string | null = null,
 ): Resource[] {
   return useMemo(() => {
-    // 1. Filter by category if selected
-    const categoryFiltered = selectedCategory
-      ? resources.filter((resource) =>
-          resource.categories.includes(selectedCategory),
-        )
-      : resources
+    // 1. Filter by category and location if selected
+    const filtered = resources.filter((resource) => {
+      if (selectedCategory && !resource.categories.includes(selectedCategory)) {
+        return false
+      }
+      if (selectedLocation && getResourceLocation(resource) !== selectedLocation) {
+        return false
+      }
+      return true
+    })
 
     const normalizedQuery = normalizeText(query)
     if (!normalizedQuery) {
-      return categoryFiltered
+      return filtered
     }
 
     const rawTerms = normalizedQuery.split(/\s+/).filter(Boolean)
@@ -45,7 +51,7 @@ export function useSearch(
     const synonymsMap = CATEGORY_SYNONYMS[language] || {}
 
     // Precompute direct text (name, address, notes, per-org keywords) vs broad category synonyms
-    const enrichedResources = categoryFiltered.map((resource, index) => {
+    const enrichedResources = filtered.map((resource, index) => {
       const nameNorm = normalizeText(resource.name)
       const categoriesNorm = resource.categories.map(normalizeText).join(' ')
       const addressNorm = normalizeText(resource.address || '')
@@ -109,7 +115,7 @@ export function useSearch(
       )
 
     return partialMatches.map(({ resource }) => resource)
-  }, [resources, query, language, selectedCategory])
+  }, [resources, query, language, selectedCategory, selectedLocation])
 }
 
 export function useSearchNotices(

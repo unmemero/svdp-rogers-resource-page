@@ -1,16 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryFilter } from './components/CategoryFilter'
 import { Layout } from './components/Layout'
+import { LocationFilter } from './components/LocationFilter'
 import { MaterialIcon } from './components/MaterialIcon'
 import { Pagination } from './components/Pagination'
 import { ResourceCard } from './components/ResourceCard'
 import { SearchBar } from './components/SearchBar'
+import {
+  TUTORIAL_STORAGE_KEY,
+  TutorialOverlay,
+} from './components/TutorialOverlay'
 import { CATEGORIES, SEARCH_NOTICES, TRANSLATIONS } from './data/categories'
 import englishData from './data/english.json'
 import spanishData from './data/spanish.json'
 import { useSearch, useSearchNotices } from './hooks/useSearch'
 import type { Language, PageSize, Resource } from './types'
 import { exportResourcesToPdf } from './utils/exportPdf'
+import { getLocationOptions } from './utils/location'
 
 const RESOURCES_BY_LANG: Record<Language, Resource[]> = {
   en: englishData,
@@ -35,10 +41,21 @@ function getInitialLanguage(): Language {
   }
 }
 
+function getInitialTutorialOpen(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return localStorage.getItem(TUTORIAL_STORAGE_KEY) !== 'true'
+  } catch {
+    return false
+  }
+}
+
 export function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const [showTutorial, setShowTutorial] = useState<boolean>(getInitialTutorialOpen)
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [isExportingPdf, setIsExportingPdf] = useState(false)
@@ -46,7 +63,13 @@ export function App() {
 
   const t = TRANSLATIONS[language]
   const allResources = RESOURCES_BY_LANG[language]
-  const filteredResources = useSearch(allResources, query, language, selectedCategory)
+  const filteredResources = useSearch(
+    allResources,
+    query,
+    language,
+    selectedCategory,
+    selectedLocation,
+  )
   const activeNotices = useSearchNotices(SEARCH_NOTICES[language], query)
 
   const categoryCounts = useMemo(() => {
@@ -59,7 +82,12 @@ export function App() {
     return counts
   }, [allResources])
 
-  const isFiltered = Boolean(query.trim() || selectedCategory)
+  const locationOptions = useMemo(
+    () => getLocationOptions(allResources),
+    [allResources],
+  )
+
+  const isFiltered = Boolean(query.trim() || selectedCategory || selectedLocation)
 
   const totalPages = Math.max(1, Math.ceil(filteredResources.length / pageSize))
   const safePage = Math.min(currentPage, totalPages)
@@ -74,8 +102,8 @@ export function App() {
     document.title = `${t.siteTitle} | ${t.siteSubtitle}`
   }, [language, t.siteTitle, t.siteSubtitle])
 
-  const handleToggleLanguage = () => {
-    const nextLang: Language = language === 'en' ? 'es' : 'en'
+  const handleSelectLanguage = (nextLang: Language) => {
+    if (nextLang === language) return
     try {
       localStorage.setItem('preferred_language', nextLang)
     } catch {
@@ -98,6 +126,23 @@ export function App() {
     setCurrentPage(1)
   }
 
+  const handleToggleLanguage = () => {
+    handleSelectLanguage(language === 'en' ? 'es' : 'en')
+  }
+
+  const handleCompleteTutorial = () => {
+    try {
+      localStorage.setItem(TUTORIAL_STORAGE_KEY, 'true')
+    } catch {
+      // ignore
+    }
+    setShowTutorial(false)
+  }
+
+  const handleOpenTutorial = () => {
+    setShowTutorial(true)
+  }
+
   const handleQueryChange = (newQuery: string) => {
     setQuery(newQuery)
     setCurrentPage(1)
@@ -105,6 +150,11 @@ export function App() {
 
   const handleSelectCategory = (category: string | null) => {
     setSelectedCategory(category)
+    setCurrentPage(1)
+  }
+
+  const handleSelectLocation = (location: string | null) => {
+    setSelectedLocation(location)
     setCurrentPage(1)
   }
 
@@ -117,6 +167,7 @@ export function App() {
   const handleClearAll = () => {
     setQuery('')
     setSelectedCategory(null)
+    setSelectedLocation(null)
     setCurrentPage(1)
   }
 
@@ -129,6 +180,7 @@ export function App() {
         language,
         t,
         selectedCategory,
+        selectedLocation,
         query,
       })
     } finally {
@@ -149,23 +201,49 @@ export function App() {
       onDownloadPdf={handleDownloadPdf}
       isExportingPdf={isExportingPdf}
       canExportPdf={filteredResources.length > 0}
+      onOpenTutorial={handleOpenTutorial}
     >
+      <TutorialOverlay
+        isOpen={showTutorial}
+        language={language}
+        onSelectLanguage={handleSelectLanguage}
+        onComplete={handleCompleteTutorial}
+      />
+
       <div className="flex flex-col gap-6">
         <div ref={filterSectionRef} className="flex flex-col gap-3 scroll-mt-4">
-          <SearchBar
-            query={query}
-            onChange={handleQueryChange}
-            t={t}
-          />
+          <div data-tour="search">
+            <SearchBar
+              query={query}
+              onChange={handleQueryChange}
+              t={t}
+            />
+          </div>
 
-          <CategoryFilter
-            categories={CATEGORIES[language]}
-            selectedCategory={selectedCategory}
-            onSelectCategory={handleSelectCategory}
-            categoryCounts={categoryCounts}
-            totalCount={allResources.length}
-            t={t}
-          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div data-tour="category-filter">
+              <CategoryFilter
+                categories={CATEGORIES[language]}
+                selectedCategory={selectedCategory}
+                onSelectCategory={handleSelectCategory}
+                categoryCounts={categoryCounts}
+                totalCount={allResources.length}
+                t={t}
+              />
+            </div>
+
+            <div data-tour="location-filter">
+              <LocationFilter
+                cities={locationOptions.cities}
+                hasRemote={locationOptions.hasRemote}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+                locationCounts={locationOptions.counts}
+                totalCount={allResources.length}
+                t={t}
+              />
+            </div>
+          </div>
         </div>
 
         {activeNotices.length > 0 && (
@@ -197,12 +275,17 @@ export function App() {
             role="list"
             className="resource-list grid grid-cols-1 gap-4 md:grid-cols-2"
           >
-            {paginatedResources.map((resource) => (
-              <li key={resource.name} className="flex flex-col">
+            {paginatedResources.map((resource, idx) => (
+              <li
+                key={resource.name}
+                data-tour={idx === 0 ? 'first-card' : undefined}
+                className="flex flex-col"
+              >
                 <ResourceCard
                   resource={resource}
                   t={t}
                   onSelectCategory={handleCardTagClick}
+                  isFirstCard={idx === 0}
                 />
               </li>
             ))}

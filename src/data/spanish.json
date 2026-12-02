@@ -1,7 +1,7 @@
 [
   {
     "name": "Sociedad de San Vicente de Paúl - Rogers (Society of Saint Vincent de Paul - Rogers)",
-    "categories": ["Facturas, Renta y Ayuda Financiera"],
+    "categories": ["Recibos, Renta y Ayuda Financiera"],
     "phone": "(479) 616-1242",
     "address": "",
     "website": "https://www.svdpmtc.org/",
@@ -73,7 +73,7 @@
   },
   {
     "name": "First United Methodist Church",
-    "categories": ["Despensas de Alimentos y Comidas", "Facturas, Renta y Ayuda Financiera"],
+    "categories": ["Despensas de Alimentos y Comidas", "Recibos, Renta y Ayuda Financiera"],
     "phone": "(479) 273-2712",
     "address": "201 NW 2nd Street, Bentonville, AR 72712",
     "website": "https://www.fumcbentonville.org/",
@@ -91,7 +91,7 @@
   },
   {
     "name": "Helping Hands",
-    "categories": ["Despensas de Alimentos y Comidas", "Facturas, Renta y Ayuda Financiera", "Ropa, Camas y Artículos del Hogar"],
+    "categories": ["Despensas de Alimentos y Comidas", "Recibos, Renta y Ayuda Financiera", "Ropa, Camas y Artículos del Hogar"],
     "phone": "(479) 273-2511",
     "address": "2602 SW D St, Bentonville, AR 72712",
     "website": "https://helpinghandsnwa.org/",
@@ -118,7 +118,7 @@
   },
   {
     "name": "Conferencia Benevolente St. Stephen (St. Stephen Benevolent Conference)",
-    "categories": ["Facturas, Renta y Ayuda Financiera"],
+    "categories": ["Recibos, Renta y Ayuda Financiera"],
     "phone": "(479) 696-9361",
     "address": "1300 NE J St, Bentonville, AR 72712",
     "website": "https://ststephenbentonville.com/ourparish/ssbc/",
@@ -163,7 +163,7 @@
   },
   {
     "name": "Samaritan Care",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Líneas de Ayuda y Contactos Clave"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Líneas de Ayuda y Contactos Clave"],
     "phone": "(479) 340-0109",
     "address": "",
     "website": "https://www.samcc.org/",
@@ -272,7 +272,7 @@
   },
   {
     "name": "Departamento de Servicios Humanos del Condado de Benton (Benton County DHS)",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Servicios Sociales"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Servicios Sociales"],
     "phone": "(479) 273-9011",
     "address": "900 SE 13th Court, Bentonville, AR 72712-5998",
     "website": "https://humanservices.arkansas.gov/",
@@ -282,7 +282,7 @@
   },
   {
     "name": "Black Hills Cares",
-    "categories": ["Facturas, Renta y Ayuda Financiera"],
+    "categories": ["Recibos, Renta y Ayuda Financiera"],
     "phone": "(866) 489-6983",
     "address": "",
     "website": "https://www.blackhillsenergy.com/community/black-hills-cares",
@@ -292,7 +292,7 @@
   },
   {
     "name": "Salvation Army - Rogers",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Salud Mental y Consejería"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Salud Mental y Consejería"],
     "phone": "(479) 636-6805",
     "address": "504 N Dixieland Rd, ROGERS, Arkansas 72756",
     "website": "https://www.salvationarmyusa.org/ar/rogers/",
@@ -310,7 +310,7 @@
   },
   {
     "name": "Salvation Army - Springdale Corps",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería"],
     "phone": "(479) 751-7352",
     "address": "315 Holcomb St, Springdale, AR, 72764",
     "website": "https://www.salvationarmyusa.org/ar/springdale/",
@@ -328,7 +328,7 @@
   },
   {
     "name": "Salvation Army - Fayetteville",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería"],
     "phone": "(479) 521-2151",
     "address": "219 W 15th St, Fayetteville, AR, 72701",
     "website": "http://www.nwasalvationarmy.org/",
@@ -337,7 +337,7 @@
   },
   {
     "name": "Salvation Army - Area Command",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería", "Refugios de Emergencia"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Ropa, Camas y Artículos del Hogar", "Salud Mental y Consejería", "Refugios de Emergencia"],
     "phone": "(479) 521-2151",
     "address": "219 W 15th St, Fayetteville, AR, 72701",
     "website": "https://www.salvationarmyusa.org/usa-southern-territory/arkansas-and-oklahoma/northwest-arkansas-area-command/",
@@ -346,7 +346,7 @@
   },
   {
     "name": "Our Healthy Communities—Rogers",
-    "categories": ["Facturas, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Servicios Sociales"],
+    "categories": ["Recibos, Renta y Ayuda Financiera", "Despensas de Alimentos y Comidas", "Servicios Sociales"],
     "phone": "(479) 636-7301",
     "address": "506 East Spruce St, Rogers, AR 72756",
     "website": "https://www.ohcnwa.org/",
@@ -432,7 +432,7 @@
   },
   {
     "name": "Hark NWA",
-    "categories": ["Asistencia de Vivienda", "Facturas, Renta y Ayuda Financiera", "Servicios Sociales", "Líneas de Ayuda y Contactos Clave"],
+    "categories": ["Asistencia de Vivienda", "Recibos, Renta y Ayuda Financiera", "Servicios Sociales", "Líneas de Ayuda y Contactos Clave"],
     "phone": "211",
     "address": "",
     "website": "https://www.harknwa.com",
@@ -898,7 +898,7 @@
   },
   {
     "name": "Fondo de Becas para Padres Solteros (Single Parent Scholarship Fund)",
-    "categories": ["Líneas de Ayuda y Contactos Clave", "Facturas, Renta y Ayuda Financiera"],
+    "categories": ["Líneas de Ayuda y Contactos Clave", "Recibos, Renta y Ayuda Financiera"],
     "phone": "(479) 254-8550",
     "address": "2601 SW D Street, Bentonville, AR 72712",
     "website": "https://spsfnwa.org/",

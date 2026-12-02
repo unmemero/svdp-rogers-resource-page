@@ -105,3 +105,91 @@ dialog::backdrop {
   background-color: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(2px);
 }
+
+.tutorial-dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.tutorial-dialog::backdrop {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+@keyframes tutorial-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.95),
+      0 0 0 6px rgba(56, 189, 248, 0.9),
+      0 0 20px 6px rgba(56, 189, 248, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 1),
+      0 0 0 11px rgba(56, 189, 248, 0.5),
+      0 0 28px 10px rgba(56, 189, 248, 0.2);
+  }
+}
+
+@keyframes tutorial-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tutorial-nudge-up {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes tutorial-nudge-down {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.tutorial-ring {
+  animation: tutorial-pulse 1.8s ease-in-out infinite;
+}
+
+.tutorial-card-enter {
+  animation: tutorial-card-in 220ms ease-out;
+}
+
+.tutorial-arrow-up {
+  animation: tutorial-nudge-up 1.2s ease-in-out infinite;
+}
+
+.tutorial-arrow-down {
+  animation: tutorial-nudge-down 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-ring,
+  .tutorial-card-enter,
+  .tutorial-arrow-up,
+  .tutorial-arrow-down {
+    animation: none;
+  }
+}

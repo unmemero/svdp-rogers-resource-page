@@ -113,9 +113,9 @@ export const CATEGORY_SYNONYMS: Record<Language, Record<string, string[]>> = {
       'canasta', 'mandado', 'banco de alimentos', 'lonche', 'cena', 'almuerzo', 'desayuno', 'comedor',
       'comida gratis', 'estampillas', 'cupones de comida', 'snap', 'ebt', 'wic', 'meals on wheels'
     ],
-    'Facturas, Renta y Ayuda Financiera': [
+    'Recibos, Renta y Ayuda Financiera': [
       'renta', 'alquiler', 'luz', 'electricidad', 'agua', 'gas', 'biles',
-      'bil', 'recibo', 'factura', 'facturas', 'pagar', 'dinero', 'pago', 'deuda', 'utilidades', 'servicios',
+      'bil', 'recibo', 'recibos', 'factura', 'facturas', 'pagar', 'dinero', 'pago', 'deuda', 'utilidades', 'servicios',
       'financiera', 'desalojo', 'corte de luz', 'calefaccion', 'propano', 'liheap', 'beca', 'becas', 'colegiatura'
     ],
     'Refugios de Emergencia': [
@@ -240,6 +240,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     allCategoriesLabel: 'All Categories',
     categoriesSectionLabel: 'Browse by category',
     clearCategoryFilter: 'Clear category filter',
+    allLocationsLabel: 'All Locations',
+    locationSectionLabel: 'Filter by location',
+    clearLocationFilter: 'Clear location filter',
+    remoteLocationLabel: 'Phone & Online (All Areas)',
     disclaimerAccuracy:
       'We strive to maintain accurate information, but cannot guarantee it is always up to date. Please call ahead when possible.',
     footerAttribution: (lastUpdate) =>
@@ -249,6 +253,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     clearAllFilters: 'Clear search & filters',
     downloadPdfLabel: 'Print Directory',
     downloadingPdfLabel: 'Preparing PDF...',
+    tutorialButtonLabel: 'Tutorial',
   },
   es: {
     siteTitle: 'Sociedad de San Vicente de Paúl - Rogers, AR',
@@ -278,6 +283,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     allCategoriesLabel: 'Todas las categorías',
     categoriesSectionLabel: 'Explorar por categoría',
     clearCategoryFilter: 'Borrar filtro de categoría',
+    allLocationsLabel: 'Todas las ubicaciones',
+    locationSectionLabel: 'Filtrar por ubicación',
+    clearLocationFilter: 'Borrar filtro de ubicación',
+    remoteLocationLabel: 'Teléfono y en línea (Todas las áreas)',
     disclaimerAccuracy:
       'Nos esforzamos por mantener la información actualizada, pero no podemos garantizar su exactitud en todo momento. Por favor llame con anticipación cuando sea posible.',
     footerAttribution: (lastUpdate) =>
@@ -287,5 +296,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     clearAllFilters: 'Borrar búsqueda y filtros',
     downloadPdfLabel: 'Imprimir Directorio',
     downloadingPdfLabel: 'Preparando PDF...',
+    tutorialButtonLabel: 'Tutorial',
   },
 }

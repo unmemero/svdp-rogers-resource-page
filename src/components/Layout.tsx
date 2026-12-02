@@ -12,6 +12,7 @@ interface LayoutProps {
   onDownloadPdf?: () => void
   isExportingPdf?: boolean
   canExportPdf?: boolean
+  onOpenTutorial?: () => void
   children: ReactNode
 }
 
@@ -22,6 +23,7 @@ export function Layout({
   onDownloadPdf,
   isExportingPdf = false,
   canExportPdf = true,
+  onOpenTutorial,
   children,
 }: LayoutProps) {
   const lastUpdate = language === 'en' ? LAST_UPDATED : LAST_UPDATED_ES
@@ -44,7 +46,10 @@ export function Layout({
           <p className="mt-2 border-t border-slate-200 pt-3 font-semibold text-slate-900">
             {t.footerAttribution(lastUpdate)}
           </p>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+          <div
+            data-tour="footer-actions"
+            className="mt-2 flex flex-wrap items-center justify-center gap-3"
+          >
             <QrCodeModal t={t} />
             {onDownloadPdf && canExportPdf && (
               <button
@@ -57,6 +62,16 @@ export function Layout({
                 <span>
                   {isExportingPdf ? t.downloadingPdfLabel : t.downloadPdfLabel}
                 </span>
+              </button>
+            )}
+            {onOpenTutorial && (
+              <button
+                type="button"
+                onClick={onOpenTutorial}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-800"
+              >
+                <MaterialIcon name="help" className="h-5 w-5 shrink-0 text-white" />
+                <span>{t.tutorialButtonLabel}</span>
               </button>
             )}
           </div>

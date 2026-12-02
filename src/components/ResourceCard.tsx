@@ -4,6 +4,7 @@ interface ResourceCardProps {
   resource: Resource
   t: Translations
   onSelectCategory?: (category: string) => void
+  isFirstCard?: boolean
 }
 
 function formatPhoneHref(phone: string): string {
@@ -15,7 +16,12 @@ function formatMapsHref(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
 }
 
-export function ResourceCard({ resource, t, onSelectCategory }: ResourceCardProps) {
+export function ResourceCard({
+  resource,
+  t,
+  onSelectCategory,
+  isFirstCard = false,
+}: ResourceCardProps) {
   return (
     <article className="resource-card flex flex-col justify-between gap-4 rounded-xl border border-slate-300 bg-white p-5 shadow-sm transition hover:border-sky-700/60 hover:shadow-md">
       <header className="flex flex-col gap-2.5">
@@ -49,7 +55,10 @@ export function ResourceCard({ resource, t, onSelectCategory }: ResourceCardProp
         )}
       </header>
 
-      <dl className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 text-sm sm:text-base">
+      <dl
+        data-tour={isFirstCard ? 'first-card-contact' : undefined}
+        className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3.5 text-sm sm:text-base"
+      >
         {resource.phone && (
           <div className="flex items-start gap-2.5">
             <dt className="font-semibold text-slate-700 shrink-0">

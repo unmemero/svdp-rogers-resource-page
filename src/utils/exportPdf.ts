@@ -1,11 +1,13 @@
 import { LAST_UPDATED, LAST_UPDATED_ES } from '../data/categories'
 import type { Language, Resource, Translations } from '../types'
+import { REMOTE_LOCATION_KEY } from './location'
 
 interface ExportPdfOptions {
   resources: Resource[]
   language: Language
   t: Translations
   selectedCategory: string | null
+  selectedLocation?: string | null
   query: string
 }
 
@@ -14,6 +16,7 @@ export async function exportResourcesToPdf({
   language,
   t,
   selectedCategory,
+  selectedLocation,
   query,
 }: ExportPdfOptions): Promise<void> {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
@@ -44,6 +47,13 @@ export async function exportResourcesToPdf({
 
   const filterParts: string[] = []
   if (selectedCategory) filterParts.push(selectedCategory)
+  if (selectedLocation) {
+    filterParts.push(
+      selectedLocation === REMOTE_LOCATION_KEY
+        ? t.remoteLocationLabel
+        : selectedLocation,
+    )
+  }
   if (query.trim()) filterParts.push(`"${query.trim()}"`)
 
   const subtitle =
