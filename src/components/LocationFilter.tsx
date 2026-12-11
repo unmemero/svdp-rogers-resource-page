@@ -118,6 +118,7 @@ export function LocationFilter({
             <span
               role="button"
               tabIndex={0}
+              data-tour="clear-location"
               aria-label={t.clearLocationFilter}
               onClick={(e) => {
                 e.stopPropagation()

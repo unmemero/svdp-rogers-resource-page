@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CategoryFilter } from './components/CategoryFilter'
 import { Layout } from './components/Layout'
 import { LocationFilter } from './components/LocationFilter'
@@ -9,6 +9,8 @@ import { SearchBar } from './components/SearchBar'
 import {
   TUTORIAL_STORAGE_KEY,
   TutorialOverlay,
+  type CardTourStage,
+  type FooterTourStage,
 } from './components/TutorialOverlay'
 import { CATEGORIES, SEARCH_NOTICES, TRANSLATIONS } from './data/categories'
 import englishData from './data/english.json'
@@ -21,6 +23,30 @@ import { getLocationOptions } from './utils/location'
 const RESOURCES_BY_LANG: Record<Language, Resource[]> = {
   en: englishData,
   es: spanishData,
+}
+
+const TUTORIAL_SAMPLE_RESOURCE: Record<Language, Resource> = {
+  en: {
+    name: 'Sample Community Center',
+    categories: ['Food Pantries & Meals', 'Bills, Rent & Financial Help'],
+    phone: '(479) 555-0199',
+    address: '123 Main St, Rogers, AR 72756',
+    website: 'https://example.org',
+    email: 'help@samplecenter.org',
+    notes: 'Open Mon–Fri, 9:00 AM – 4:00 PM. Please bring a photo ID.',
+  },
+  es: {
+    name: 'Centro Comunitario de Ejemplo',
+    categories: [
+      'Despensas de Alimentos y Comidas',
+      'Recibos, Renta y Ayuda Financiera',
+    ],
+    phone: '(479) 555-0199',
+    address: '123 Main St, Rogers, AR 72756',
+    website: 'https://example.org',
+    email: 'ayuda@centrodeejemplo.org',
+    notes: 'Abierto lunes a viernes, 9:00 AM – 4:00 PM. Traer identificación.',
+  },
 }
 
 function getInitialLanguage(): Language {
@@ -53,6 +79,10 @@ function getInitialTutorialOpen(): boolean {
 export function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [showTutorial, setShowTutorial] = useState<boolean>(getInitialTutorialOpen)
+  const [tutorialCardStage, setTutorialCardStage] =
+    useState<CardTourStage | null>(null)
+  const [tutorialFooterStage, setTutorialFooterStage] =
+    useState<FooterTourStage | null>(null)
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
@@ -60,6 +90,14 @@ export function App() {
   const [currentPage, setCurrentPage] = useState(1)
   const [isExportingPdf, setIsExportingPdf] = useState(false)
   const filterSectionRef = useRef<HTMLDivElement>(null)
+  const advanceCardStepRef = useRef<(() => void) | null>(null)
+  const advanceFooterStepRef = useRef<(() => void) | null>(null)
+  const handleRegisterCardAdvance = useCallback((fn: (() => void) | null) => {
+    advanceCardStepRef.current = fn
+  }, [])
+  const handleRegisterFooterAdvance = useCallback((fn: (() => void) | null) => {
+    advanceFooterStepRef.current = fn
+  }, [])
 
   const t = TRANSLATIONS[language]
   const allResources = RESOURCES_BY_LANG[language]
@@ -136,6 +174,8 @@ export function App() {
     } catch {
       // ignore
     }
+    setTutorialCardStage(null)
+    setTutorialFooterStage(null)
     setShowTutorial(false)
   }
 
@@ -202,11 +242,26 @@ export function App() {
       isExportingPdf={isExportingPdf}
       canExportPdf={filteredResources.length > 0}
       onOpenTutorial={handleOpenTutorial}
+      tutorialFooterStage={showTutorial ? tutorialFooterStage : null}
+      onTutorialFooterClick={() => advanceFooterStepRef.current?.()}
     >
       <TutorialOverlay
         isOpen={showTutorial}
         language={language}
+        query={query}
+        selectedCategory={selectedCategory}
+        selectedLocation={selectedLocation}
+        defaultCategory={CATEGORIES[language][0]}
+        resultsCount={filteredResources.length}
         onSelectLanguage={handleSelectLanguage}
+        onTrySearch={handleQueryChange}
+        onSelectCategory={handleSelectCategory}
+        onSelectLocation={handleSelectLocation}
+        onResetDemoFilters={handleClearAll}
+        onCardTourStageChange={setTutorialCardStage}
+        onRegisterCardAdvance={handleRegisterCardAdvance}
+        onFooterTourStageChange={setTutorialFooterStage}
+        onRegisterFooterAdvance={handleRegisterFooterAdvance}
         onComplete={handleCompleteTutorial}
       />
 
@@ -260,7 +315,10 @@ export function App() {
           </div>
         )}
 
-        <div className="flex items-center justify-between px-1">
+        <div
+          data-tour="results-count"
+          className="flex items-center justify-between px-1"
+        >
           <p
             role="status"
             aria-live="polite"
@@ -275,6 +333,23 @@ export function App() {
             role="list"
             className="resource-list grid grid-cols-1 gap-4 md:grid-cols-2"
           >
+            {showTutorial && tutorialCardStage !== null && (
+              <li
+                key="__tutorial-sample-card__"
+                data-tour="sample-card"
+                className="flex flex-col"
+              >
+                <ResourceCard
+                  resource={TUTORIAL_SAMPLE_RESOURCE[language]}
+                  t={t}
+                  highlightedPart={
+                    tutorialCardStage === 'overview' ? null : tutorialCardStage
+                  }
+                  isPreview
+                  onPreviewPartClick={() => advanceCardStepRef.current?.()}
+                />
+              </li>
+            )}
             {paginatedResources.map((resource, idx) => (
               <li
                 key={resource.name}

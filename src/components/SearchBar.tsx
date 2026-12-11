@@ -57,6 +57,7 @@ export function SearchBar({ query, onChange, t }: SearchBarProps) {
           {query && (
             <button
               type="button"
+              data-tour="clear-search"
               onClick={() => onChange('')}
               aria-label={t.clearSearch}
               className="icon-button absolute right-2 inline-flex items-center justify-center rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700"

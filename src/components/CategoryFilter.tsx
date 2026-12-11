@@ -117,6 +117,7 @@ export function CategoryFilter({
             <span
               role="button"
               tabIndex={0}
+              data-tour="clear-category"
               aria-label={t.clearCategoryFilter}
               onClick={(e) => {
                 e.stopPropagation()

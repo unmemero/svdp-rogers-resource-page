@@ -1,105 +1,189 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import type { Language } from '../types'
+import { REMOTE_LOCATION_KEY } from '../utils/location'
 import { MaterialIcon } from './MaterialIcon'
+import type { CardPart } from './ResourceCard'
 
 export const TUTORIAL_STORAGE_KEY = 'svdp_tutorial_completed'
 
-interface TutorialStep {
-  target?: string
-  preferBottomAnchor?: boolean
-  title: Record<Language, string>
-  description?: Record<Language, string>
+export type CardTourStage = 'overview' | CardPart
+export type FooterTourStage = 'overview' | 'qr' | 'print' | 'tutorial' | 'contact'
+
+interface SpotlightRect {
+  top: number
+  left: number
+  width: number
+  height: number
 }
 
-const TUTORIAL_STEPS: TutorialStep[] = [
-  {
-    // Always bilingual so anyone immediately recognizes what to tap
-    title: {
-      en: 'Choose Language / Elija su idioma',
-      es: 'Elija su idioma / Choose Language',
-    },
-  },
-  {
-    target: '[data-tour="language-toggle"]',
-    title: {
-      en: 'Change Language Anytime',
-      es: 'Cambie el idioma cuando quiera',
-    },
-    description: {
-      en: 'Tap this button at the top anytime to switch between English and Español.',
-      es: 'Toque este botón arriba en cualquier momento para cambiar entre Español e English.',
-    },
-  },
-  {
-    target: '[data-tour="search"]',
-    title: {
-      en: 'Search Resources',
-      es: 'Buscar recursos',
-    },
-    description: {
-      en: 'Type a word like "food", "rent", "diapers", or a ZIP code. The list below updates right away to show matching places.',
-      es: 'Escriba una palabra como "comida", "renta", "pañales" o un código postal. La lista de abajo se actualiza al instante con las opciones que coinciden con lo que busca.',
-    },
-  },
-  {
-    target: '[data-tour="category-filter"]',
-    title: {
-      en: 'Pick a Category',
-      es: 'Elija una categoría',
-    },
-    description: {
-      en: 'Tap here to choose the type of help you need (like Food, Bills, or Shelter). Only places offering that help will show.',
-      es: 'Toque aquí para elegir el tipo de ayuda que necesita (como Alimentos, Recibos o Refugio). Solo aparecerán los lugares que ofrecen esa ayuda.',
-    },
-  },
-  {
-    target: '[data-tour="location-filter"]',
-    title: {
-      en: 'Pick a City',
-      es: 'Elija una ciudad',
-    },
-    description: {
-      en: 'Tap here to see resources in your city, or pick Phone & Online for hotlines that serve all areas.',
-      es: 'Toque aquí para ver recursos en su ciudad, o elija Teléfono y en línea para líneas de ayuda para todas las áreas.',
-    },
-  },
-  {
-    target: '[data-tour="first-card"]',
-    title: {
-      en: 'Organization Cards',
-      es: 'Tarjetas de organizaciones',
-    },
-    description: {
-      en: 'Each card is a local organization. It shows the name, the types of help it offers, and its contact details.',
-      es: 'Cada tarjeta es una organización local. Muestra el nombre, los tipos de ayuda que ofrece y su información de contacto.',
-    },
-  },
-  {
-    target: '[data-tour="first-card-contact"]',
-    title: {
-      en: 'Tap to Call, Map, or Visit',
-      es: 'Toque para llamar o ver el mapa',
-    },
-    description: {
-      en: 'Tap a phone number to call, an address to open Google Maps, a website to visit, or an email to write.',
-      es: 'Toque el teléfono para llamar, la dirección para abrir Google Maps, el sitio web para visitarlo o el correo para escribir.',
-    },
-  },
-  {
-    target: '[data-tour="footer-actions"]',
-    preferBottomAnchor: true,
-    title: {
-      en: 'Share, Print, or Contact Us',
-      es: 'Comparta, imprima o contáctenos',
-    },
-    description: {
-      en: 'Use QR Code to share on another phone, Print Directory to download a PDF, Tutorial to replay this guide, or Contact Us to send feedback.',
-      es: 'Use Código QR para compartir en otro teléfono, Imprimir Directorio para descargar un PDF, Tutorial para ver esta guía de nuevo, o Contáctenos para enviar comentarios.',
-    },
-  },
+const PRACTICE_WORDS = new Set(['food', 'rent', 'comida', 'renta'])
+
+const CARD_WALKTHROUGH: CardTourStage[] = [
+  'overview',
+  'name',
+  'categories',
+  'phone',
+  'address',
+  'website',
+  'email',
+  'notes',
 ]
 
-const UI_COPY: Record<
+const FOOTER_WALKTHROUGH: FooterTourStage[] = [
+  'overview',
+  'qr',
+  'print',
+  'tutorial',
+  'contact',
+]
+
+const FOOTER_BUBBLES: Record<
+  Language,
+  Record<FooterTourStage, { title: string; text: string }>
+> = {
+  en: {
+    overview: {
+      title: 'Helpful Buttons at the Bottom',
+      text: "At the bottom of the page you'll find extra tools to share, print, replay this guide, or reach us. Tap Next to see each one.",
+    },
+    qr: {
+      title: 'Share QR Code',
+      text: 'Shows a QR code that someone nearby can scan with their phone camera to open this resource page.',
+    },
+    print: {
+      title: 'Print Directory',
+      text: 'Creates a clean PDF list of the currently shown resources that you can save or print.',
+    },
+    tutorial: {
+      title: 'Tutorial',
+      text: 'Tap this button anytime if you want to replay this walkthrough.',
+    },
+    contact: {
+      title: 'Contact Us',
+      text: 'Opens your email app so you can suggest a new organization, report a wrong number, or send feedback.',
+    },
+  },
+  es: {
+    overview: {
+      title: 'Botones útiles al final',
+      text: 'Al final de la página encontrará herramientas adicionales para compartir, imprimir, volver a ver esta guía o contactarnos. Toque Siguiente para ver cada uno.',
+    },
+    qr: {
+      title: 'Compartir código QR',
+      text: 'Muestra un código QR que otra persona puede escanear con la cámara de su teléfono para abrir esta página.',
+    },
+    print: {
+      title: 'Imprimir directorio',
+      text: 'Crea una lista en PDF de los recursos mostrados para que pueda guardarla o imprimirla.',
+    },
+    tutorial: {
+      title: 'Tutorial',
+      text: 'Toque este botón en cualquier momento si desea volver a ver esta guía.',
+    },
+    contact: {
+      title: 'Contáctenos',
+      text: 'Abre su aplicación de correo para sugerir una organización nueva, reportar un dato incorrecto o enviar comentarios.',
+    },
+  },
+}
+
+const CARD_BUBBLES: Record<
+  Language,
+  Record<CardTourStage, { title: string; text: string }>
+> = {
+  en: {
+    overview: {
+      title: "What's Inside Each Card",
+      text: "Here's an example card. Every card shows an organization's name, help categories, contact links, and helpful notes. Tap Next to go through each part.",
+    },
+    name: {
+      title: 'Organization Name',
+      text: 'Shows the name of the group or program offering help.',
+    },
+    categories: {
+      title: 'Category Tags',
+      text: 'Shows the types of help they offer. Tapping a tag filters the list to that category.',
+    },
+    phone: {
+      title: 'Phone Number',
+      text: 'Tapping this opens your phone app ready to dial the organization.',
+    },
+    address: {
+      title: 'Address',
+      text: 'Tapping this opens Google Maps so you can see where it is and get directions.',
+    },
+    website: {
+      title: 'Website',
+      text: "Tapping this opens the organization's website in a new browser tab.",
+    },
+    email: {
+      title: 'Email',
+      text: 'Tapping this opens your email app ready to write them a message.',
+    },
+    notes: {
+      title: 'Notes',
+      text: 'Extra helpful details like hours, days open, or what to bring.',
+    },
+  },
+  es: {
+    overview: {
+      title: 'Qué contiene cada tarjeta',
+      text: 'Aquí hay una tarjeta de ejemplo. Cada tarjeta muestra el nombre de la organización, sus categorías de ayuda, enlaces de contacto y notas útiles. Toque Siguiente para ver cada parte.',
+    },
+    name: {
+      title: 'Nombre de la organización',
+      text: 'Muestra el nombre del grupo o programa que ofrece ayuda.',
+    },
+    categories: {
+      title: 'Etiquetas de categoría',
+      text: 'Muestran los tipos de ayuda que ofrecen. Al tocar una etiqueta se filtra la lista a esa categoría.',
+    },
+    phone: {
+      title: 'Teléfono',
+      text: 'Al tocarlo se abre su aplicación de teléfono listo para llamar.',
+    },
+    address: {
+      title: 'Dirección',
+      text: 'Al tocarla se abre Google Maps para ver dónde está y cómo llegar.',
+    },
+    website: {
+      title: 'Sitio web',
+      text: 'Al tocarlo se abre la página web de la organización en una nueva pestaña.',
+    },
+    email: {
+      title: 'Correo electrónico',
+      text: 'Al tocarlo se abre su aplicación de correo listo para escribirles.',
+    },
+    notes: {
+      title: 'Notas',
+      text: 'Detalles útiles adicionales como horarios, días de atención o qué llevar.',
+    },
+  },
+}
+
+interface TutorialOverlayProps {
+  isOpen: boolean
+  language: Language
+  query?: string
+  selectedCategory?: string | null
+  selectedLocation?: string | null
+  defaultCategory?: string
+  resultsCount?: number
+  onSelectLanguage: (language: Language) => void
+  onTrySearch?: (sampleQuery: string) => void
+  onSelectCategory?: (category: string | null) => void
+  onSelectLocation?: (location: string | null) => void
+  onResetDemoFilters?: () => void
+  onCardTourStageChange?: (stage: CardTourStage | null) => void
+  onRegisterCardAdvance?: (fn: (() => void) | null) => void
+  onFooterTourStageChange?: (stage: FooterTourStage | null) => void
+  onRegisterFooterAdvance?: (fn: (() => void) | null) => void
+  onComplete: () => void
+}
+
+const TOTAL_STEPS = 10
+
+const COPY: Record<
   Language,
   {
     stepOf: (current: number, total: number) => string
@@ -109,6 +193,41 @@ const UI_COPY: Record<
     start: string
     done: string
     closeAria: string
+    remoteLabel: string
+    step1Title: string
+    step2Title: string
+    step2Prompt: string
+    defaultSampleWord: string
+    step2SuccessTitle: string
+    step2SuccessBody: (term: string) => string
+    clearTryLabel: string
+    step3Title: string
+    step3Prompt: string
+    step3SuccessTitle: string
+    step3SuccessBody: string
+    step4Title: string
+    step4Prompt: string
+    step4SuccessTitle: string
+    step4SuccessBody: (category: string) => string
+    tryAnotherCategory: string
+    step5Title: string
+    step5Prompt: string
+    step5SuccessTitle: string
+    step5SuccessBody: string
+    step6Title: string
+    step6Prompt: string
+    step6SuccessTitle: string
+    step6SuccessBody: (location: string) => string
+    tryAnotherLocation: string
+    step7Title: string
+    step7Prompt: string
+    step7SuccessTitle: string
+    step7SuccessBody: string
+    step8Title: string
+    cardPartOf: (current: number, total: number) => string
+    footerPartOf: (current: number, total: number) => string
+    step10Title: string
+    step10Body: string
   }
 > = {
   en: {
@@ -116,263 +235,765 @@ const UI_COPY: Record<
     skip: 'Skip',
     back: 'Back',
     next: 'Next',
-    start: 'Start Guide',
-    done: 'Done',
+    start: 'Try It Out',
+    done: "I'm Ready!",
     closeAria: 'Close tutorial',
+    remoteLabel: 'Phone & Online (All Areas)',
+    step1Title: 'Choose Language / Elija su idioma',
+    step2Title: 'Try Searching',
+    step2Prompt:
+      'Tap the search box above and type "food" or "rent".',
+    defaultSampleWord: 'food',
+    step2SuccessTitle: 'Look at the Results Above!',
+    step2SuccessBody: (term) =>
+      `Searching "${term}" updated the count and brought matching places to the top.`,
+    clearTryLabel: 'Try another word',
+    step3Title: 'Clear Your Search',
+    step3Prompt:
+      'Tap the "×" button inside the search box above to clear your search and see all resources again.',
+    step3SuccessTitle: 'All Resources Are Back!',
+    step3SuccessBody:
+      'Nice! Clearing the search brought the full list back above.',
+    step4Title: 'Pick a Category',
+    step4Prompt:
+      'Tap "All Categories" above and choose any type of help (like Food or Bills).',
+    step4SuccessTitle: 'Look at the Filtered List!',
+    step4SuccessBody: (category) =>
+      `Now only "${category}" places are showing above.`,
+    tryAnotherCategory: 'Try another category',
+    step5Title: 'Clear the Category',
+    step5Prompt:
+      'Tap the "×" button on the category menu above to clear the filter and show all categories again.',
+    step5SuccessTitle: 'Category Cleared!',
+    step5SuccessBody:
+      'Great! All categories are showing again above.',
+    step6Title: 'Pick a City',
+    step6Prompt:
+      'Tap "All Locations" above and choose a city (like Rogers) or Phone & Online.',
+    step6SuccessTitle: 'Filtered by Location!',
+    step6SuccessBody: (location) =>
+      `Now only places in "${location}" are showing above.`,
+    tryAnotherLocation: 'Try another city',
+    step7Title: 'Clear the Location',
+    step7Prompt:
+      'Tap the "×" button on the location menu above to see all cities again.',
+    step7SuccessTitle: 'You Got It!',
+    step7SuccessBody:
+      'All cities are back! Next, let’s look at what each organization card shows.',
+    step8Title: 'Inside Each Card',
+    cardPartOf: (current, total) => `Card ${current} of ${total}`,
+    footerPartOf: (current, total) => `Button ${current} of ${total}`,
+    step10Title: "You're All Set!",
+    step10Body:
+      'You know how to search, filter by category or city, read each card, and use the bottom tools. You can replay this guide anytime with the Tutorial button at the bottom.',
   },
   es: {
     stepOf: (current, total) => `Paso ${current} de ${total}`,
     skip: 'Omitir',
     back: 'Atrás',
     next: 'Siguiente',
-    start: 'Comenzar guía',
-    done: 'Listo',
+    start: 'Probar ahora',
+    done: '¡Estoy listo!',
     closeAria: 'Cerrar tutorial',
+    remoteLabel: 'Teléfono y en línea (Todas las áreas)',
+    step1Title: 'Elija su idioma / Choose Language',
+    step2Title: 'Pruebe la búsqueda',
+    step2Prompt:
+      'Toque el cuadro de búsqueda arriba y escriba "comida" o "renta".',
+    defaultSampleWord: 'comida',
+    step2SuccessTitle: '¡Vea los resultados arriba!',
+    step2SuccessBody: (term) =>
+      `Al buscar "${term}", el total cambió y aparecieron arriba los lugares que coinciden.`,
+    clearTryLabel: 'Probar otra palabra',
+    step3Title: 'Borre su búsqueda',
+    step3Prompt:
+      'Toque el botón "×" dentro del cuadro de búsqueda arriba para borrar su búsqueda y ver todos los recursos de nuevo.',
+    step3SuccessTitle: '¡Todos los recursos regresaron!',
+    step3SuccessBody:
+      '¡Muy bien! Al borrar la búsqueda volvió a aparecer toda la lista arriba.',
+    step4Title: 'Elija una categoría',
+    step4Prompt:
+      'Toque "Todas las categorías" arriba y elija cualquier tipo de ayuda (como Alimentos o Recibos).',
+    step4SuccessTitle: '¡Vea la lista filtrada!',
+    step4SuccessBody: (category) =>
+      `Ahora solo aparecen lugares de "${category}" arriba.`,
+    tryAnotherCategory: 'Probar otra categoría',
+    step5Title: 'Borre la categoría',
+    step5Prompt:
+      'Toque el botón "×" en el menú de categorías arriba para quitar el filtro y ver todas las categorías de nuevo.',
+    step5SuccessTitle: '¡Categoría borrada!',
+    step5SuccessBody:
+      '¡Excelente! Todas las categorías aparecen de nuevo arriba.',
+    step6Title: 'Elija una ciudad',
+    step6Prompt:
+      'Toque "Todas las ubicaciones" arriba y elija una ciudad (como Rogers) o Teléfono y en línea.',
+    step6SuccessTitle: '¡Filtrado por ubicación!',
+    step6SuccessBody: (location) =>
+      `Ahora solo aparecen lugares en "${location}" arriba.`,
+    tryAnotherLocation: 'Probar otra ciudad',
+    step7Title: 'Borre la ubicación',
+    step7Prompt:
+      'Toque el botón "×" en el menú de ubicación arriba para ver todas las ciudades de nuevo.',
+    step7SuccessTitle: '¡Lo logró!',
+    step7SuccessBody:
+      '¡Todas las ciudades están de vuelta! Ahora veamos qué muestra cada tarjeta.',
+    step8Title: 'Detalles de cada tarjeta',
+    cardPartOf: (current, total) => `Tarjeta ${current} de ${total}`,
+    footerPartOf: (current, total) => `Botón ${current} de ${total}`,
+    step10Title: '¡Todo listo!',
+    step10Body:
+      'Ya sabe cómo buscar, filtrar por categoría o ciudad, leer cada tarjeta y usar los botones del final. Puede volver a ver esta guía cuando quiera con el botón Tutorial al final.',
   },
-}
-
-interface SpotlightRect {
-  top: number
-  left: number
-  width: number
-  height: number
-}
-
-interface TutorialOverlayProps {
-  isOpen: boolean
-  language: Language
-  onSelectLanguage: (language: Language) => void
-  onComplete: () => void
 }
 
 export function TutorialOverlay({
   isOpen,
   language,
+  query = '',
+  selectedCategory = null,
+  selectedLocation = null,
+  defaultCategory = 'Food Pantries & Meals',
+  resultsCount = 0,
   onSelectLanguage,
+  onTrySearch,
+  onSelectCategory,
+  onSelectLocation,
+  onResetDemoFilters,
+  onCardTourStageChange,
+  onRegisterCardAdvance,
+  onFooterTourStageChange,
+  onRegisterFooterAdvance,
   onComplete,
 }: TutorialOverlayProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const [stepIndex, setStepIndex] = useState(0)
+  const [cardPartIndex, setCardPartIndex] = useState(0)
+  const [footerPartIndex, setFooterPartIndex] = useState(0)
   const [spotlightRect, setSpotlightRect] = useState<SpotlightRect | null>(null)
+  const [accentRect, setAccentRect] = useState<SpotlightRect | null>(null)
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const titleId = useId()
-  const maskId = useId()
 
-  const step = TUTORIAL_STEPS[stepIndex]
-  const copy = UI_COPY[language]
-  const isFirstStep = stepIndex === 0
-  const isLastStep = stepIndex === TUTORIAL_STEPS.length - 1
+  const copy = COPY[language] ?? COPY.en
+  const isStep1 = stepIndex === 0
+  const isStep2 = stepIndex === 1
+  const isStep3 = stepIndex === 2
+  const isStep4 = stepIndex === 3
+  const isStep5 = stepIndex === 4
+  const isStep6 = stepIndex === 5
+  const isStep7 = stepIndex === 6
+  const isStep8 = stepIndex === 7
+  const isStep9 = stepIndex === 8
+  const isStep10 = stepIndex === 9
+  const activeCardStage = CARD_WALKTHROUGH[cardPartIndex]
+  const activeCardBubble = (CARD_BUBBLES[language] ?? CARD_BUBBLES.en)[activeCardStage]
+  const activeFooterStage = FOOTER_WALKTHROUGH[footerPartIndex]
+  const activeFooterBubble = (FOOTER_BUBBLES[language] ?? FOOTER_BUBBLES.en)[activeFooterStage]
+  const isLastStep = isStep10
+  const isCenteredModal = isStep1 || isStep10
+
+  // Mount the temporary sample card on the page only during Step 8
+  useEffect(() => {
+    onCardTourStageChange?.(isOpen && isStep8 ? activeCardStage : null)
+  }, [isOpen, isStep8, activeCardStage, onCardTourStageChange])
+
+  // Sync highlighted footer button during Step 9
+  useEffect(() => {
+    onFooterTourStageChange?.(isOpen && isStep9 ? activeFooterStage : null)
+  }, [isOpen, isStep9, activeFooterStage, onFooterTourStageChange])
+
+  // Allow tapping/clicking the highlighted card element to advance to the next part
+  useEffect(() => {
+    if (!isOpen || !isStep8) {
+      onRegisterCardAdvance?.(null)
+      return
+    }
+    onRegisterCardAdvance?.(() => {
+      setCardPartIndex((prev) =>
+        prev < CARD_WALKTHROUGH.length - 1 ? prev + 1 : prev,
+      )
+    })
+    return () => onRegisterCardAdvance?.(null)
+  }, [isOpen, isStep8, onRegisterCardAdvance])
+
+  // Allow tapping/clicking the highlighted footer button to advance to the next button (or to Step 10 from Contact Us)
+  useEffect(() => {
+    if (!isOpen || !isStep9) {
+      onRegisterFooterAdvance?.(null)
+      return
+    }
+    onRegisterFooterAdvance?.(() => {
+      if (footerPartIndex < FOOTER_WALKTHROUGH.length - 1) {
+        setFooterPartIndex((prev) => prev + 1)
+      } else {
+        onFooterTourStageChange?.(null)
+        setStepIndex(9)
+      }
+    })
+    return () => onRegisterFooterAdvance?.(null)
+  }, [isOpen, isStep9, footerPartIndex, onRegisterFooterAdvance, onFooterTourStageChange])
+
+  const normalizedQuery = (query ?? '').trim().toLowerCase()
+  const step2Done =
+    isStep2 && PRACTICE_WORDS.has(normalizedQuery) && resultsCount > 0
+  const step3Done = isStep3 && normalizedQuery.length === 0
+  const step4Done = isStep4 && Boolean(selectedCategory) && resultsCount > 0
+  const step5Done = isStep5 && !selectedCategory
+  const step6Done = isStep6 && Boolean(selectedLocation) && resultsCount > 0
+  const step7Done = isStep7 && !selectedLocation
+
+  const isStepCompleted =
+    step2Done || step3Done || step4Done || step5Done || step6Done || step7Done
 
   const measureTarget = useCallback(() => {
-    const vw = window.innerWidth
-    const vh = window.innerHeight
+    const vw = window.visualViewport?.width ?? window.innerWidth
+    const vh = window.visualViewport?.height ?? window.innerHeight
     setViewport({ width: vw, height: vh })
 
-    if (!step.target) {
+    if (stepIndex === 0 || stepIndex === 9) {
       setSpotlightRect(null)
+      setAccentRect(null)
       return
     }
 
-    const el = document.querySelector<HTMLElement>(step.target)
-    if (!el) {
-      setSpotlightRect(null)
-      return
-    }
-
-    const rect = el.getBoundingClientRect()
-    const pad = 8
-    setSpotlightRect({
-      top: Math.max(4, rect.top - pad),
-      left: Math.max(4, rect.left - pad),
-      width: Math.min(vw - 8, rect.width + pad * 2),
-      height: Math.min(vh - 8, rect.height + pad * 2),
-    })
-  }, [step.target])
-
-  // Open/close native <dialog> when isOpen changes
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    if (isOpen) {
-      if (!dialog.open) {
-        dialog.showModal()
+    const measureBox = (selector: string, pad = 6): SpotlightRect | null => {
+      const el = document.querySelector<HTMLElement>(selector)
+      if (!el) return null
+      const rect = el.getBoundingClientRect()
+      return {
+        top: Math.max(4, rect.top - pad),
+        left: Math.max(4, rect.left - pad),
+        width: Math.min(vw - 8, rect.width + pad * 2),
+        height: Math.min(vh - 8, rect.height + pad * 2),
       }
-    } else if (dialog.open) {
-      dialog.close()
     }
-  }, [isOpen])
 
-  // Scroll target into an overlap-free position and measure spotlight rect
+    const measureResultsAndCard = () => {
+      const countEl = document.querySelector<HTMLElement>('[data-tour="results-count"]')
+      const cardEl = document.querySelector<HTMLElement>('[data-tour="first-card"]')
+      if (countEl && cardEl) {
+        const cRect = cardEl.getBoundingClientRect()
+        const rRect = countEl.getBoundingClientRect()
+        const pad = 8
+        const top = Math.max(4, Math.min(rRect.top, cRect.top) - pad)
+        const left = Math.max(4, Math.min(rRect.left, cRect.left) - pad)
+        const right = Math.min(vw - 4, Math.max(rRect.right, cRect.right) + pad)
+        const bottom = Math.min(vh - 4, Math.max(rRect.bottom, cRect.bottom) + pad)
+        setSpotlightRect({
+          top,
+          left,
+          width: Math.max(0, right - left),
+          height: Math.max(0, bottom - top),
+        })
+        setAccentRect({
+          top: Math.max(4, rRect.top - 4),
+          left: Math.max(4, rRect.left - 6),
+          width: Math.min(vw - 8, rRect.width + 12),
+          height: rRect.height + 8,
+        })
+        return true
+      }
+      return false
+    }
+
+    const measureCountOnly = () => {
+      const countEl = document.querySelector<HTMLElement>('[data-tour="results-count"]')
+      if (!countEl) return false
+      const rRect = countEl.getBoundingClientRect()
+      const pad = 8
+      setSpotlightRect({
+        top: Math.max(4, rRect.top - pad),
+        left: Math.max(4, rRect.left - pad),
+        width: Math.min(vw - 8, rRect.width + pad * 2),
+        height: rRect.height + pad * 2,
+      })
+      setAccentRect({
+        top: Math.max(4, rRect.top - 4),
+        left: Math.max(4, rRect.left - 6),
+        width: Math.min(vw - 8, rRect.width + 12),
+        height: rRect.height + 8,
+      })
+      return true
+    }
+
+    const measureBoxWithClearAccent = (boxSelector: string, clearSelector: string) => {
+      setSpotlightRect(measureBox(boxSelector, 6))
+      const clearBtn = document.querySelector<HTMLElement>(clearSelector)
+      if (clearBtn) {
+        const bRect = clearBtn.getBoundingClientRect()
+        setAccentRect({
+          top: Math.max(4, bRect.top - 4),
+          left: Math.max(4, bRect.left - 4),
+          width: bRect.width + 8,
+          height: bRect.height + 8,
+        })
+      } else {
+        setAccentRect(null)
+      }
+    }
+
+    if (stepIndex === 1) {
+      if (step2Done && measureResultsAndCard()) return
+      setAccentRect(null)
+      setSpotlightRect(measureBox('[data-tour="search"]', 6))
+      return
+    }
+
+    if (stepIndex === 2) {
+      if (step3Done && measureCountOnly()) return
+      measureBoxWithClearAccent('[data-tour="search"]', '[data-tour="clear-search"]')
+      return
+    }
+
+    if (stepIndex === 3) {
+      if (step4Done && measureResultsAndCard()) return
+      setAccentRect(null)
+      setSpotlightRect(measureBox('[data-tour="category-filter"]', 6))
+      return
+    }
+
+    if (stepIndex === 4) {
+      if (step5Done && measureCountOnly()) return
+      measureBoxWithClearAccent('[data-tour="category-filter"]', '[data-tour="clear-category"]')
+      return
+    }
+
+    if (stepIndex === 5) {
+      if (step6Done && measureResultsAndCard()) return
+      setAccentRect(null)
+      setSpotlightRect(measureBox('[data-tour="location-filter"]', 6))
+      return
+    }
+
+    if (stepIndex === 6) {
+      if (step7Done && measureCountOnly()) return
+      measureBoxWithClearAccent('[data-tour="location-filter"]', '[data-tour="clear-location"]')
+      return
+    }
+
+    if (stepIndex === 7) {
+      setSpotlightRect(measureBox('[data-tour="sample-card"]', 8))
+      if (activeCardStage !== 'overview') {
+        const partEl = document.querySelector<HTMLElement>(
+          `[data-tour="sample-card"] [data-tour-part="${activeCardStage}"]`,
+        )
+        if (partEl) {
+          const pRect = partEl.getBoundingClientRect()
+          setAccentRect({
+            top: Math.max(4, pRect.top - 4),
+            left: Math.max(4, pRect.left - 4),
+            width: Math.min(vw - 8, pRect.width + 8),
+            height: pRect.height + 8,
+          })
+          return
+        }
+      }
+      setAccentRect(null)
+      return
+    }
+
+    if (stepIndex === 8) {
+      setSpotlightRect(measureBox('[data-tour="footer-actions"]', 10))
+      if (activeFooterStage !== 'overview') {
+        const footerEl = document.querySelector<HTMLElement>(
+          `[data-tour="footer-actions"] [data-tour-footer="${activeFooterStage}"]`,
+        )
+        if (footerEl) {
+          const fRect = footerEl.getBoundingClientRect()
+          setAccentRect({
+            top: Math.max(4, fRect.top - 4),
+            left: Math.max(4, fRect.left - 4),
+            width: Math.min(vw - 8, fRect.width + 8),
+            height: fRect.height + 8,
+          })
+          return
+        }
+      }
+      setAccentRect(null)
+    }
+  }, [
+    stepIndex,
+    step2Done,
+    step3Done,
+    step4Done,
+    step5Done,
+    step6Done,
+    step7Done,
+    activeCardStage,
+    activeFooterStage,
+  ])
+
+  // Position active target cleanly near top of viewport and keep spotlight synced
   useEffect(() => {
     if (!isOpen) return
 
-    if (step.target) {
-      const el = document.querySelector<HTMLElement>(step.target)
-      if (el) {
-        const vw = window.innerWidth
-        const rect = el.getBoundingClientRect()
-        const elTopInDoc = rect.top + window.scrollY
+    let selector: string | null = null
+    let smooth = false
 
-        if (step.preferBottomAnchor) {
-          // Footer: scroll to bottom so the target sits at the bottom and card docks at top
-          window.scrollTo({
-            top: document.documentElement.scrollHeight,
-            behavior: 'instant',
-          })
-        } else if (vw < 640) {
-          // Mobile: position target near top of screen so bottom-docked card never overlaps it
-          window.scrollTo({
-            top: Math.max(0, elTopInDoc - 24),
-            behavior: 'instant',
-          })
-        } else {
-          // Desktop: keep target comfortably in upper-middle of viewport
-          window.scrollTo({
-            top: Math.max(0, elTopInDoc - 110),
-            behavior: 'instant',
-          })
-        }
-      }
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    if (isStep2) {
+      selector = step2Done ? '[data-tour="results-count"]' : '[data-tour="search"]'
+      smooth = step2Done
+    } else if (isStep3) {
+      selector = step3Done ? '[data-tour="results-count"]' : '[data-tour="search"]'
+      smooth = step3Done
+    } else if (isStep4) {
+      selector = step4Done ? '[data-tour="results-count"]' : '[data-tour="category-filter"]'
+      smooth = step4Done
+    } else if (isStep5) {
+      selector = step5Done ? '[data-tour="results-count"]' : '[data-tour="category-filter"]'
+      smooth = step5Done
+    } else if (isStep6) {
+      selector = step6Done ? '[data-tour="results-count"]' : '[data-tour="location-filter"]'
+      smooth = step6Done
+    } else if (isStep7) {
+      selector = step7Done ? '[data-tour="results-count"]' : '[data-tour="location-filter"]'
+      smooth = step7Done
+    } else if (isStep8) {
+      selector =
+        activeCardStage === 'overview'
+          ? '[data-tour="sample-card"]'
+          : `[data-tour="sample-card"] [data-tour-part="${activeCardStage}"]`
+      smooth = true
+    } else if (isStep9) {
+      selector = '[data-tour="footer-actions"]'
+      smooth = true
     }
 
-    const raf = requestAnimationFrame(measureTarget)
+    const scrollToTarget = () => {
+      if (isStep9) {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: 'smooth',
+        })
+        return
+      }
+      if (!selector) {
+        window.scrollTo(0, 0)
+        return
+      }
+      const el = document.querySelector<HTMLElement>(selector)
+      if (el) {
+        const rect = el.getBoundingClientRect()
+        const elTopInDoc = rect.top + window.scrollY
+        const isSmall = window.innerWidth < 640
+        const topOffset =
+          isStep8 && activeCardStage !== 'overview'
+            ? isSmall
+              ? 88
+              : 140
+            : isSmall
+              ? 16
+              : 72
+        if (smooth) {
+          window.scrollTo({
+            top: Math.max(0, elTopInDoc - topOffset),
+            behavior: 'smooth',
+          })
+        } else {
+          window.scrollTo(0, Math.max(0, elTopInDoc - topOffset))
+        }
+      }
+    }
+
+    scrollToTarget()
+
+    const raf = requestAnimationFrame(() => {
+      scrollToTarget()
+      measureTarget()
+    })
+    const earlyTimer =
+      isStep8 || isStep9
+        ? setTimeout(() => {
+            scrollToTarget()
+            measureTarget()
+          }, 80)
+        : undefined
+    const timer = smooth ? setTimeout(measureTarget, 380) : undefined
     window.addEventListener('resize', measureTarget)
     window.addEventListener('scroll', measureTarget, true)
+    window.visualViewport?.addEventListener('resize', measureTarget)
 
     return () => {
       cancelAnimationFrame(raf)
+      if (earlyTimer) clearTimeout(earlyTimer)
+      if (timer) clearTimeout(timer)
       window.removeEventListener('resize', measureTarget)
       window.removeEventListener('scroll', measureTarget, true)
+      window.visualViewport?.removeEventListener('resize', measureTarget)
     }
-  }, [isOpen, step.target, step.preferBottomAnchor, measureTarget])
+  }, [
+    isOpen,
+    isStep2,
+    isStep3,
+    isStep4,
+    isStep5,
+    isStep6,
+    isStep7,
+    isStep8,
+    isStep9,
+    activeCardStage,
+    activeFooterStage,
+    step2Done,
+    step3Done,
+    step4Done,
+    step5Done,
+    step6Done,
+    step7Done,
+    measureTarget,
+  ])
 
-  // Sync native Esc / cancel / close with completion state
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    const handleClose = () => {
+  const handleFinish = useCallback(
+    (scrollToTop = false) => {
       setStepIndex(0)
-      if (isOpen) {
-        onComplete()
+      setCardPartIndex(0)
+      setFooterPartIndex(0)
+      onCardTourStageChange?.(null)
+      onFooterTourStageChange?.(null)
+      onResetDemoFilters?.()
+      onComplete()
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    },
+    [onCardTourStageChange, onFooterTourStageChange, onResetDemoFilters, onComplete],
+  )
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleFinish(false)
       }
     }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, handleFinish])
 
-    dialog.addEventListener('close', handleClose)
-    return () => dialog.removeEventListener('close', handleClose)
-  }, [isOpen, onComplete])
-
-  const handleFinish = (scrollToTop = false) => {
-    setStepIndex(0)
-    dialogRef.current?.close()
-    onComplete()
-    if (scrollToTop) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }
-
-  const handleNext = () => {
-    if (isLastStep) {
-      handleFinish(true)
-    } else {
-      setStepIndex((prev) => prev + 1)
-    }
-  }
+  if (!isOpen) return null
 
   const handleBack = () => {
+    if (isStep10) {
+      const lastFooterIdx = FOOTER_WALKTHROUGH.length - 1
+      setFooterPartIndex(lastFooterIdx)
+      onFooterTourStageChange?.(FOOTER_WALKTHROUGH[lastFooterIdx])
+      setStepIndex(8)
+      return
+    }
+    if (isStep9) {
+      if (footerPartIndex > 0) {
+        setFooterPartIndex((prev) => prev - 1)
+        return
+      }
+      onFooterTourStageChange?.(null)
+      const lastCardIdx = CARD_WALKTHROUGH.length - 1
+      setCardPartIndex(lastCardIdx)
+      onCardTourStageChange?.(CARD_WALKTHROUGH[lastCardIdx])
+      setStepIndex(7)
+      return
+    }
+    if (isStep8) {
+      if (cardPartIndex > 0) {
+        setCardPartIndex((prev) => prev - 1)
+        return
+      }
+      onCardTourStageChange?.(null)
+    }
+    if (stepIndex === 1) {
+      onResetDemoFilters?.()
+    } else if (stepIndex === 3) {
+      onSelectCategory?.(null)
+    } else if (stepIndex === 5) {
+      onSelectLocation?.(null)
+    }
     setStepIndex((prev) => Math.max(0, prev - 1))
   }
 
-  // Compute responsive card positioning + arrow direction
-  const isMobile = viewport.width > 0 && viewport.width < 640
-  const cardStyle: React.CSSProperties = {}
-  let arrowDirection: 'up' | 'down' | null = null
-
-  if (!spotlightRect) {
-    cardStyle.top = '50%'
-    cardStyle.left = '50%'
-    cardStyle.transform = 'translate(-50%, -50%)'
-  } else if (isMobile) {
-    const targetMidY = spotlightRect.top + spotlightRect.height / 2
-    const showAtTop = Boolean(step.preferBottomAnchor) || targetMidY > viewport.height * 0.56
-    cardStyle.left = '16px'
-    cardStyle.right = '16px'
-    if (showAtTop) {
-      cardStyle.top = '16px'
-      arrowDirection = 'down'
+  const handleNext = () => {
+    if (isStep1) {
+      onResetDemoFilters?.()
+      setStepIndex(1)
+    } else if (isStep2) {
+      if (!normalizedQuery) {
+        onTrySearch?.(copy.defaultSampleWord)
+      }
+      setStepIndex(2)
+    } else if (isStep3) {
+      if (normalizedQuery) {
+        onTrySearch?.('')
+      }
+      onSelectCategory?.(null)
+      setStepIndex(3)
+    } else if (isStep4) {
+      if (!selectedCategory) {
+        onSelectCategory?.(defaultCategory)
+      }
+      setStepIndex(4)
+    } else if (isStep5) {
+      if (selectedCategory) {
+        onSelectCategory?.(null)
+      }
+      onSelectLocation?.(null)
+      setStepIndex(5)
+    } else if (isStep6) {
+      if (!selectedLocation) {
+        onSelectLocation?.('Rogers')
+      }
+      setStepIndex(6)
+    } else if (isStep7) {
+      if (selectedLocation) {
+        onSelectLocation?.(null)
+      }
+      setCardPartIndex(0)
+      onCardTourStageChange?.('overview')
+      setStepIndex(7)
+    } else if (isStep8) {
+      if (cardPartIndex < CARD_WALKTHROUGH.length - 1) {
+        setCardPartIndex((prev) => prev + 1)
+      } else {
+        onCardTourStageChange?.(null)
+        setFooterPartIndex(0)
+        onFooterTourStageChange?.('overview')
+        setStepIndex(8)
+      }
+    } else if (isStep9) {
+      if (footerPartIndex < FOOTER_WALKTHROUGH.length - 1) {
+        setFooterPartIndex((prev) => prev + 1)
+      } else {
+        onFooterTourStageChange?.(null)
+        setStepIndex(9)
+      }
     } else {
-      cardStyle.bottom = '16px'
-      arrowDirection = 'up'
-    }
-  } else {
-    const cardWidth = Math.min(420, viewport.width - 32)
-    const estimatedCardHeight = 240
-    const spaceBelow = viewport.height - (spotlightRect.top + spotlightRect.height)
-    const placeBelow =
-      !step.preferBottomAnchor &&
-      (spaceBelow >= estimatedCardHeight + 24 || spotlightRect.top < estimatedCardHeight)
-
-    const idealLeft = spotlightRect.left + spotlightRect.width / 2 - cardWidth / 2
-    const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
-
-    cardStyle.width = `${cardWidth}px`
-    cardStyle.left = `${clampedLeft}px`
-
-    if (placeBelow) {
-      cardStyle.top = `${Math.min(
-        spotlightRect.top + spotlightRect.height + 18,
-        viewport.height - estimatedCardHeight - 16,
-      )}px`
-      arrowDirection = 'up'
-    } else {
-      cardStyle.bottom = `${Math.min(
-        viewport.height - spotlightRect.top + 18,
-        viewport.height - 16,
-      )}px`
-      arrowDirection = 'down'
+      handleFinish(true)
     }
   }
 
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      className="tutorial-dialog text-slate-900"
-    >
-      {/* Dimmed backdrop with optional spotlight cutout */}
-      <svg
-        aria-hidden="true"
-        className="fixed inset-0 h-full w-full"
-        width={viewport.width || '100%'}
-        height={viewport.height || '100%'}
-      >
-        <defs>
-          <mask id={maskId}>
-            <rect width="100%" height="100%" fill="white" />
-            {spotlightRect && (
-              <rect
-                x={spotlightRect.left}
-                y={spotlightRect.top}
-                width={spotlightRect.width}
-                height={spotlightRect.height}
-                rx="14"
-                fill="black"
-              />
-            )}
-          </mask>
-        </defs>
-        <rect
-          width="100%"
-          height="100%"
-          fill="rgba(15, 23, 42, 0.72)"
-          mask={`url(#${maskId})`}
-        />
-      </svg>
+  // Card positioning: centered on Step 1; above footer on Step 9; docked bottom on mobile; beside/below target on desktop
+  const isMobile = viewport.width > 0 && viewport.width < 640
+  const cardStyle: React.CSSProperties = {}
+  let bubbleArrow: 'up' | 'left' | 'down' | null = null
 
-      {/* Pulsing highlight ring around target element */}
+  if (isCenteredModal || !spotlightRect) {
+    cardStyle.top = '50%'
+    cardStyle.left = '50%'
+    cardStyle.transform = 'translate(-50%, -50%)'
+  } else if (isStep9) {
+    const anchor = accentRect ?? spotlightRect
+    const bottomDistance = Math.max(16, viewport.height - spotlightRect.top + 18)
+    cardStyle.bottom = `${Math.min(bottomDistance, Math.max(16, viewport.height - 260))}px`
+    if (isMobile) {
+      cardStyle.left = '16px'
+      cardStyle.right = '16px'
+    } else {
+      const cardWidth = Math.min(440, viewport.width - 32)
+      const idealLeft = anchor.left + anchor.width / 2 - cardWidth / 2
+      const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
+      cardStyle.width = `${cardWidth}px`
+      cardStyle.left = `${clampedLeft}px`
+    }
+    bubbleArrow = 'down'
+  } else if (isMobile) {
+    cardStyle.left = '16px'
+    cardStyle.right = '16px'
+    cardStyle.bottom = '16px'
+    bubbleArrow = 'up'
+  } else {
+    const sideSpace = viewport.width - (spotlightRect.left + spotlightRect.width)
+    if (isStep8 && sideSpace >= 360) {
+      const cardWidth = Math.min(400, sideSpace - 36)
+      const anchor = accentRect ?? spotlightRect
+      cardStyle.width = `${cardWidth}px`
+      cardStyle.left = `${spotlightRect.left + spotlightRect.width + 20}px`
+      cardStyle.top = `${Math.max(
+        16,
+        Math.min(anchor.top - 16, Math.max(16, viewport.height - 300)),
+      )}px`
+      bubbleArrow = 'left'
+    } else {
+      const anchor = isStep8 && accentRect ? accentRect : spotlightRect
+      const cardWidth = Math.min(440, viewport.width - 32)
+      const idealLeft = anchor.left + anchor.width / 2 - cardWidth / 2
+      const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
+      cardStyle.width = `${cardWidth}px`
+      cardStyle.left = `${clampedLeft}px`
+      cardStyle.top = `${Math.min(
+        anchor.top + anchor.height + 18,
+        Math.max(16, viewport.height - 280),
+      )}px`
+      bubbleArrow = 'up'
+    }
+  }
+
+  const getStepTitle = () => {
+    if (isStep1) return copy.step1Title
+    if (isStep2) return step2Done ? copy.step2SuccessTitle : copy.step2Title
+    if (isStep3) return step3Done ? copy.step3SuccessTitle : copy.step3Title
+    if (isStep4) return step4Done ? copy.step4SuccessTitle : copy.step4Title
+    if (isStep5) return step5Done ? copy.step5SuccessTitle : copy.step5Title
+    if (isStep6) return step6Done ? copy.step6SuccessTitle : copy.step6Title
+    if (isStep7) return step7Done ? copy.step7SuccessTitle : copy.step7Title
+    if (isStep8) return activeCardBubble.title
+    if (isStep9) return activeFooterBubble.title
+    return copy.step10Title
+  }
+
+  const displayLocation =
+    selectedLocation === REMOTE_LOCATION_KEY
+      ? copy.remoteLabel
+      : selectedLocation || ''
+
+  return (
+    <div
+      role="dialog"
+      aria-modal={isCenteredModal ? true : undefined}
+      aria-labelledby={titleId}
+      className="pointer-events-none fixed inset-0 z-20 text-slate-900"
+    >
+      {/* Backdrop: full dimming on Step 1 & Step 8; 4-sided pass-through frame on interactive steps (z-20 so z-30 dropdowns open cleanly above it) */}
+      {isCenteredModal || !spotlightRect ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-auto fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px]"
+        />
+      ) : (
+        <>
+          <div
+            aria-hidden="true"
+            style={{ top: 0, left: 0, right: 0, height: `${spotlightRect.top}px` }}
+            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              top: `${spotlightRect.top}px`,
+              left: 0,
+              width: `${spotlightRect.left}px`,
+              height: `${spotlightRect.height}px`,
+            }}
+            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              top: `${spotlightRect.top}px`,
+              left: `${spotlightRect.left + spotlightRect.width}px`,
+              right: 0,
+              height: `${spotlightRect.height}px`,
+            }}
+            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              top: `${spotlightRect.top + spotlightRect.height}px`,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+            className="pointer-events-none fixed z-20 bg-slate-900/35"
+          />
+        </>
+      )}
+
+      {/* Pulsing highlight ring around active element */}
       {spotlightRect && (
         <div
           aria-hidden="true"
@@ -382,33 +1003,69 @@ export function TutorialOverlay({
             width: `${spotlightRect.width}px`,
             height: `${spotlightRect.height}px`,
           }}
-          className="tutorial-ring pointer-events-none fixed rounded-[14px] transition-all duration-300"
+          className="tutorial-ring pointer-events-none fixed z-20 rounded-[14px] transition-all duration-200"
         />
       )}
 
-      {/* Responsive tutorial card */}
+      {/* Extra amber highlight directly around the live Results Count or '×' Clear button on the page */}
+      {accentRect && !isStep8 && !isStep9 && (
+        <div
+          aria-hidden="true"
+          style={{
+            top: `${accentRect.top}px`,
+            left: `${accentRect.left}px`,
+            width: `${accentRect.width}px`,
+            height: `${accentRect.height}px`,
+          }}
+          className="pointer-events-none fixed z-20 rounded-lg bg-amber-300/35 ring-2 ring-amber-500 transition-all duration-200"
+        />
+      )}
+
+      {/* Interactive Guide Card / Speech Bubble (z-50) */}
       <div
-        key={stepIndex}
+        key={
+          isStep8
+            ? `${stepIndex}-${cardPartIndex}`
+            : isStep9
+              ? `${stepIndex}-${footerPartIndex}`
+              : stepIndex
+        }
         style={cardStyle}
-        className={`tutorial-card-enter fixed z-10 rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-2xl sm:p-6 ${
-          !spotlightRect ? 'w-[calc(100vw-2rem)] max-w-md' : ''
+        className={`tutorial-card-enter pointer-events-auto fixed z-50 rounded-2xl border-2 bg-white p-5 shadow-2xl sm:p-6 ${
+          isCenteredModal
+            ? 'w-[calc(100vw-2rem)] max-w-md border-slate-200'
+            : isStep8 || isStep9
+              ? 'border-amber-400'
+              : 'border-slate-200'
         }`}
       >
-        {/* Animated directional pointer pointing toward highlighted target */}
-        {arrowDirection === 'up' && (
+        {/* Pointer arrow toward the highlighted element */}
+        {bubbleArrow === 'up' && (
           <div
             aria-hidden="true"
-            className="tutorial-arrow-up pointer-events-none absolute -top-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-sky-600 text-white shadow-md"
+            className={`tutorial-arrow-up pointer-events-none absolute -top-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full text-white shadow-md ${
+              isStep8 ? 'bg-amber-500' : 'bg-sky-600'
+            }`}
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
             </svg>
           </div>
         )}
-        {arrowDirection === 'down' && (
+        {bubbleArrow === 'left' && (
           <div
             aria-hidden="true"
-            className="tutorial-arrow-down pointer-events-none absolute -bottom-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-sky-600 text-white shadow-md"
+            className="pointer-events-none absolute top-7 -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-white shadow-md"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </svg>
+          </div>
+        )}
+        {bubbleArrow === 'down' && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-white shadow-md"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
@@ -416,10 +1073,10 @@ export function TutorialOverlay({
           </div>
         )}
 
-        {/* Top bar: step counter + close button */}
+        {/* Top bar */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900 sm:text-sm">
-            {copy.stepOf(stepIndex + 1, TUTORIAL_STEPS.length)}
+            {copy.stepOf(stepIndex + 1, TOTAL_STEPS)}
           </span>
           <button
             type="button"
@@ -431,21 +1088,16 @@ export function TutorialOverlay({
           </button>
         </div>
 
-        {/* Heading & optional description */}
+        {/* Title */}
         <h1
           id={titleId}
           className="mt-3 text-xl font-bold text-slate-900 sm:text-2xl"
         >
-          {step.title[language]}
+          {getStepTitle()}
         </h1>
-        {step.description && (
-          <p className="mt-2 text-base leading-relaxed text-slate-700">
-            {step.description[language]}
-          </p>
-        )}
 
-        {/* Step 1: Prominent Language Switcher */}
-        {isFirstStep && (
+        {/* Step 1: Bilingual Language Buttons */}
+        {isStep1 && (
           <div
             role="group"
             aria-label="Language / Idioma"
@@ -478,16 +1130,186 @@ export function TutorialOverlay({
           </div>
         )}
 
+        {/* Step 2: Live Interactive Search */}
+        {isStep2 && (
+          <div className="mt-2">
+            {!step2Done ? (
+              <p className="text-base leading-relaxed text-slate-700">
+                {copy.step2Prompt}
+              </p>
+            ) : (
+              <>
+                <p className="text-base leading-relaxed text-slate-700">
+                  {copy.step2SuccessBody(query.trim())}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onTrySearch?.('')}
+                  className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-lg text-sm font-bold text-sky-800 underline hover:text-sky-950"
+                >
+                  {copy.clearTryLabel}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Step 3: Live Clear Search */}
+        {isStep3 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {step3Done ? copy.step3SuccessBody : copy.step3Prompt}
+            </p>
+          </div>
+        )}
+
+        {/* Step 4: Live Select Category */}
+        {isStep4 && (
+          <div className="mt-2">
+            {!step4Done ? (
+              <p className="text-base leading-relaxed text-slate-700">
+                {copy.step4Prompt}
+              </p>
+            ) : (
+              <>
+                <p className="text-base leading-relaxed text-slate-700">
+                  {copy.step4SuccessBody(selectedCategory || '')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSelectCategory?.(null)}
+                  className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-lg text-sm font-bold text-sky-800 underline hover:text-sky-950"
+                >
+                  {copy.tryAnotherCategory}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Step 5: Live Clear Category */}
+        {isStep5 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {step5Done ? copy.step5SuccessBody : copy.step5Prompt}
+            </p>
+          </div>
+        )}
+
+        {/* Step 6: Live Select Location */}
+        {isStep6 && (
+          <div className="mt-2">
+            {!step6Done ? (
+              <p className="text-base leading-relaxed text-slate-700">
+                {copy.step6Prompt}
+              </p>
+            ) : (
+              <>
+                <p className="text-base leading-relaxed text-slate-700">
+                  {copy.step6SuccessBody(displayLocation)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onSelectLocation?.(null)}
+                  className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-lg text-sm font-bold text-sky-800 underline hover:text-sky-950"
+                >
+                  {copy.tryAnotherLocation}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Step 7: Live Clear Location */}
+        {isStep7 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {step7Done ? copy.step7SuccessBody : copy.step7Prompt}
+            </p>
+          </div>
+        )}
+
+        {/* Step 8: Speech bubble explaining the currently highlighted section of the sample card on the page */}
+        {isStep8 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {activeCardBubble.text}
+            </p>
+
+            {/* Sub-progress bar for Overview + 7 card parts */}
+            <div
+              aria-hidden="true"
+              className="mt-3 flex w-full items-center gap-1"
+            >
+              {CARD_WALKTHROUGH.map((stage, idx) => (
+                <span
+                  key={stage}
+                  className={`h-1.5 flex-1 rounded-full transition-all ${
+                    idx === cardPartIndex
+                      ? 'bg-amber-500'
+                      : idx < cardPartIndex
+                        ? 'bg-amber-300'
+                        : 'bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="mt-1.5 text-right text-xs font-semibold text-slate-500">
+              {copy.cardPartOf(cardPartIndex + 1, CARD_WALKTHROUGH.length)}
+            </p>
+          </div>
+        )}
+
+        {/* Step 9: Speech bubble explaining each miscellaneous button at the bottom of the page */}
+        {isStep9 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {activeFooterBubble.text}
+            </p>
+
+            {/* Sub-progress bar for Overview + 4 footer buttons */}
+            <div
+              aria-hidden="true"
+              className="mt-3 flex w-full items-center gap-1"
+            >
+              {FOOTER_WALKTHROUGH.map((stage, idx) => (
+                <span
+                  key={stage}
+                  className={`h-1.5 flex-1 rounded-full transition-all ${
+                    idx === footerPartIndex
+                      ? 'bg-amber-500'
+                      : idx < footerPartIndex
+                        ? 'bg-amber-300'
+                        : 'bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="mt-1.5 text-right text-xs font-semibold text-slate-500">
+              {copy.footerPartOf(footerPartIndex + 1, FOOTER_WALKTHROUGH.length)}
+            </p>
+          </div>
+        )}
+
+        {/* Step 10: Final "I'm Ready!" centered modal */}
+        {isStep10 && (
+          <div className="mt-2">
+            <p className="text-base leading-relaxed text-slate-700">
+              {copy.step10Body}
+            </p>
+          </div>
+        )}
+
         {/* Step dots */}
         <div
           aria-hidden="true"
-          className="mt-4 flex items-center justify-center gap-2"
+          className="mt-3.5 flex items-center justify-center gap-1.5"
         >
-          {TUTORIAL_STEPS.map((_, idx) => (
+          {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
             <span
               key={idx}
-              className={`h-2.5 rounded-full transition-all duration-200 ${
-                idx === stepIndex ? 'w-6 bg-sky-800' : 'w-2.5 bg-slate-300'
+              className={`h-1.5 rounded-full transition-all duration-200 ${
+                idx === stepIndex ? 'w-4 bg-sky-800' : 'w-1.5 bg-slate-300'
               }`}
             />
           ))}
@@ -495,7 +1317,7 @@ export function TutorialOverlay({
 
         {/* Navigation actions */}
         <div className="mt-5 flex items-center justify-between gap-3">
-          {isFirstStep ? (
+          {isStep1 ? (
             <button
               type="button"
               onClick={() => handleFinish(false)}
@@ -515,14 +1337,17 @@ export function TutorialOverlay({
 
           <button
             type="button"
-            autoFocus
             onClick={handleNext}
-            className="min-h-[48px] flex-1 rounded-xl bg-sky-800 px-5 py-2.5 text-base font-bold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:flex-none"
+            className={`min-h-[48px] flex-1 rounded-xl px-5 py-2.5 text-base font-bold text-white shadow-sm transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:flex-none ${
+              isStepCompleted || isStep10
+                ? 'bg-emerald-700 hover:bg-emerald-800'
+                : 'bg-sky-800 hover:bg-sky-700'
+            }`}
           >
-            {isFirstStep ? copy.start : isLastStep ? copy.done : copy.next}
+            {isStep1 ? copy.start : isLastStep ? copy.done : copy.next}
           </button>
         </div>
       </div>
-    </dialog>
+    </div>
   )
 }
