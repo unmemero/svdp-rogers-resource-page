@@ -58,4 +58,6 @@ export interface Translations {
   downloadPdfLabel: string
   downloadingPdfLabel: string
   tutorialButtonLabel: string
+  purposeTitle: string
+  purposeBody: string
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { LAST_UPDATED, LAST_UPDATED_ES } from '../data/categories'
 import type { Language, Translations } from '../types'
 import { FeedbackButton } from './FeedbackButton'
@@ -6,6 +6,17 @@ import { Header } from './Header'
 import { MaterialIcon } from './MaterialIcon'
 import { QrCodeModal } from './QrCodeModal'
 import type { FooterTourStage } from './TutorialOverlay'
+
+const PURPOSE_STORAGE_KEY = 'svdp_purpose_open'
+
+function getInitialPurposeOpen(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return localStorage.getItem(PURPOSE_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
 
 interface LayoutProps {
   language: Language
@@ -32,7 +43,20 @@ export function Layout({
   onTutorialFooterClick,
   children,
 }: LayoutProps) {
+  const [isPurposeOpen, setIsPurposeOpen] = useState<boolean>(getInitialPurposeOpen)
   const lastUpdate = language === 'en' ? LAST_UPDATED : LAST_UPDATED_ES
+
+  const handleTogglePurpose = () => {
+    setIsPurposeOpen((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(PURPOSE_STORAGE_KEY, String(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
 
   const footerItemClass = (part: Exclude<FooterTourStage, 'overview'>) =>
     tutorialFooterStage === part
@@ -56,6 +80,37 @@ export function Layout({
         t={t}
         onToggleLanguage={onToggleLanguage}
       />
+
+      <section
+        aria-label={t.purposeTitle}
+        className="border-b border-amber-200 bg-amber-50 text-slate-800"
+      >
+        <div className="bg-amber-400">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <button
+              type="button"
+              onClick={handleTogglePurpose}
+              aria-expanded={isPurposeOpen}
+              className="flex w-full items-center justify-between gap-2 py-2.5 text-left text-sm font-bold text-slate-950 transition hover:text-slate-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-800 sm:text-base"
+            >
+              <span>{t.purposeTitle}</span>
+              <MaterialIcon
+                name="expand_more"
+                className={`h-5 w-5 shrink-0 text-slate-950 transition-transform duration-200 ${
+                  isPurposeOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+        {isPurposeOpen && (
+          <div className="mx-auto max-w-5xl px-4 py-3 sm:px-6">
+            <p className="text-sm leading-relaxed text-slate-800 sm:text-base">
+              {t.purposeBody}
+            </p>
+          </div>
+        )}
+      </section>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {children}

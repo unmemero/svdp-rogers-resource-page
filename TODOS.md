@@ -1,4 +1,4 @@
-- [ ] Purpose statement (toggleable)
+- [x] Purpose statement (toggleable)
 - [x] Make interactive tutorial overlay
 - [ ] Find out which orgs pay for meds
 - [ ] Find out which help with appliances

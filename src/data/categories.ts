@@ -254,6 +254,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     downloadPdfLabel: 'Print Directory',
     downloadingPdfLabel: 'Preparing PDF...',
     tutorialButtonLabel: 'Tutorial',
+    purposeTitle: 'About this page',
+    purposeBody:
+      'A local directory to help you find useful contacts for food, rent and utility help, and other community services, with a simple search system to quickly find what you need.',
   },
   es: {
     siteTitle: 'Sociedad de San Vicente de Paúl - Rogers, AR',
@@ -297,5 +300,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     downloadPdfLabel: 'Imprimir Directorio',
     downloadingPdfLabel: 'Preparando PDF...',
     tutorialButtonLabel: 'Tutorial',
+    purposeTitle: 'Acerca de esta página',
+    purposeBody:
+      'Un directorio local para ayudarle a encontrar contactos útiles para alimentos, ayuda con renta y recibos, y otros servicios comunitarios, con un sistema de búsqueda práctica para encontrar lo que necesita.',
   },
 }
