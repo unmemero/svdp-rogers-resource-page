@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react'
 import type { Resource, Translations } from '../types'
+import { MaterialIcon } from './MaterialIcon'
 
 export type CardPart =
+  | 'share'
   | 'name'
   | 'categories'
   | 'phone'
@@ -28,6 +31,30 @@ function formatMapsHref(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
 }
 
+function buildShareText(resource: Resource, t: Translations): string {
+  const lines: string[] = [resource.name]
+
+  if (resource.phone) {
+    lines.push(`${t.phoneLabel}: ${resource.phone}`)
+  } else if (resource.address) {
+    lines.push(`${t.addressLabel}: ${resource.address}`)
+  } else if (resource.website) {
+    lines.push(`${t.websiteLabel}: ${resource.website}`)
+  } else if (resource.email) {
+    lines.push(`${t.emailLabel}: ${resource.email}`)
+  }
+
+  const pageUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : ''
+  if (pageUrl) {
+    lines.push('', `${t.shareMoreResources}: ${pageUrl}`)
+  }
+
+  return lines.join('\n')
+}
+
 export function ResourceCard({
   resource,
   t,
@@ -37,6 +64,17 @@ export function ResourceCard({
   isPreview = false,
   onPreviewPartClick,
 }: ResourceCardProps) {
+  const [copied, setCopied] = useState(false)
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  )
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
+    }
+  }, [])
+
   const partClass = (part: CardPart) =>
     highlightedPart === part && onPreviewPartClick ? 'cursor-pointer' : ''
 
@@ -48,6 +86,42 @@ export function ResourceCard({
           onPreviewPartClick()
         }
       : undefined
+
+  const handleShareClick = async (e: React.MouseEvent) => {
+    if (isPreview) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (highlightedPart === 'share' && onPreviewPartClick) {
+        onPreviewPartClick()
+      }
+      return
+    }
+
+    const text = buildShareText(resource, t)
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: resource.name,
+          text,
+        })
+        return
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard unavailable
+    }
+  }
 
   const linkTabIndex = isPreview ? -1 : undefined
 
@@ -72,13 +146,33 @@ export function ResourceCard({
       }`}
     >
       <header className="flex flex-col gap-2.5">
-        <h2
-          data-tour-part={isPreview ? 'name' : undefined}
-          onClick={handlePartClick('name')}
-          className={`text-lg font-bold text-slate-900 sm:text-xl ${partClass('name')}`}
-        >
-          {resource.name}
-        </h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2
+            data-tour-part={isPreview ? 'name' : undefined}
+            onClick={handlePartClick('name')}
+            className={`min-w-0 flex-1 text-lg font-bold text-slate-900 sm:text-xl ${partClass('name')}`}
+          >
+            {resource.name}
+          </h2>
+          <button
+            type="button"
+            data-tour-part={isPreview ? 'share' : undefined}
+            onClick={handleShareClick}
+            tabIndex={linkTabIndex}
+            aria-label={copied ? t.shareCopiedLabel : t.shareResourceAria(resource.name)}
+            title={copied ? t.shareCopiedLabel : t.shareResourceAria(resource.name)}
+            className={`icon-button mt-0.5 inline-flex h-7 w-7 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-md border transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
+              copied
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800'
+            } ${partClass('share')}`}
+          >
+            <MaterialIcon
+              name={copied ? 'check' : 'share'}
+              className="h-3.5 w-3.5"
+            />
+          </button>
+        </div>
         {resource.categories.length > 0 && (
           <ul
             role="list"

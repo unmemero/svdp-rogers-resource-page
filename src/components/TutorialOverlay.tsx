@@ -21,6 +21,7 @@ const PRACTICE_WORDS = new Set(['food', 'rent', 'comida', 'renta'])
 const CARD_WALKTHROUGH: CardTourStage[] = [
   'overview',
   'name',
+  'share',
   'categories',
   'phone',
   'address',
@@ -96,6 +97,10 @@ const CARD_BUBBLES: Record<
       title: "What's Inside Each Card",
       text: "Here's an example card. Every card shows an organization's name, help categories, contact links, and helpful notes. Tap Next to go through each part.",
     },
+    share: {
+      title: 'Share Button',
+      text: "Tapping this lets you quickly send this organization's contact info by text, WhatsApp, or email (or copy it on a computer).",
+    },
     name: {
       title: 'Organization Name',
       text: 'Shows the name of the group or program offering help.',
@@ -129,6 +134,10 @@ const CARD_BUBBLES: Record<
     overview: {
       title: 'Qué contiene cada tarjeta',
       text: 'Aquí hay una tarjeta de ejemplo. Cada tarjeta muestra el nombre de la organización, sus categorías de ayuda, enlaces de contacto y notas útiles. Toque Siguiente para ver cada parte.',
+    },
+    share: {
+      title: 'Botón de compartir',
+      text: 'Al tocarlo puede enviar rápidamente el contacto de esta organización por mensaje de texto, WhatsApp o correo (o copiarlo en una computadora).',
     },
     name: {
       title: 'Nombre de la organización',

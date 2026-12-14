@@ -257,6 +257,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     purposeTitle: 'About this page',
     purposeBody:
       'A local directory to help you find useful contacts for food, rent and utility help, and other community services, with a simple search system to quickly find what you need.',
+    shareResourceAria: (name) => `Share ${name}`,
+    shareCopiedLabel: 'Copied!',
+    shareMoreResources: 'More local resources',
   },
   es: {
     siteTitle: 'Sociedad de San Vicente de Paúl - Rogers, AR',
@@ -303,5 +306,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     purposeTitle: 'Acerca de esta página',
     purposeBody:
       'Un directorio local para ayudarle a encontrar contactos útiles para alimentos, ayuda con renta y recibos, y otros servicios comunitarios, con un sistema de búsqueda práctica para encontrar lo que necesita.',
+    shareResourceAria: (name) => `Compartir ${name}`,
+    shareCopiedLabel: '¡Copiado!',
+    shareMoreResources: 'Más recursos locales',
   },
 }

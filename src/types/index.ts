@@ -60,4 +60,7 @@ export interface Translations {
   tutorialButtonLabel: string
   purposeTitle: string
   purposeBody: string
+  shareResourceAria: (name: string) => string
+  shareCopiedLabel: string
+  shareMoreResources: string
 }
