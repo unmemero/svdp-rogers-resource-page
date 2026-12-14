@@ -267,7 +267,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       count === 0
         ? 'No resources match these filters'
         : `${count} ${count === 1 ? 'resource' : 'resources'} will be included`,
-    printResetFilters: 'Show all',
+    printResetFilters: 'Clear filters',
     printConfirmLabel: 'Download PDF',
   },
   es: {
@@ -325,7 +325,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       count === 0
         ? 'Ningún recurso coincide con estos filtros'
         : `Se incluirán ${count} ${count === 1 ? 'recurso' : 'recursos'}`,
-    printResetFilters: 'Ver todos',
+    printResetFilters: 'Borrar filtros',
     printConfirmLabel: 'Descargar PDF',
   },
 }
