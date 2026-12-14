@@ -78,6 +78,9 @@ function getInitialTutorialOpen(): boolean {
 export function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage)
   const [showTutorial, setShowTutorial] = useState<boolean>(getInitialTutorialOpen)
+  const [tutorialStep, setTutorialStep] = useState<number>(-1)
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false)
+  const [isLocationMenuOpen, setIsLocationMenuOpen] = useState(false)
   const [tutorialCardStage, setTutorialCardStage] =
     useState<CardTourStage | null>(null)
   const [tutorialFooterStage, setTutorialFooterStage] =
@@ -235,6 +238,8 @@ export function App() {
         query={query}
         selectedCategory={selectedCategory}
         selectedLocation={selectedLocation}
+        isCategoryMenuOpen={isCategoryMenuOpen}
+        isLocationMenuOpen={isLocationMenuOpen}
         defaultCategory={CATEGORIES[language][0]}
         resultsCount={filteredResources.length}
         onSelectLanguage={handleSelectLanguage}
@@ -246,6 +251,7 @@ export function App() {
         onRegisterCardAdvance={handleRegisterCardAdvance}
         onFooterTourStageChange={setTutorialFooterStage}
         onRegisterFooterAdvance={handleRegisterFooterAdvance}
+        onStepChange={setTutorialStep}
         onComplete={handleCompleteTutorial}
       />
 
@@ -267,6 +273,12 @@ export function App() {
                 onSelectCategory={handleSelectCategory}
                 categoryCounts={categoryCounts}
                 totalCount={allResources.length}
+                tutorialHighlightCategory={
+                  showTutorial && tutorialStep === 3 && !selectedCategory
+                    ? CATEGORIES[language][0]
+                    : null
+                }
+                onMenuOpenChange={setIsCategoryMenuOpen}
                 t={t}
               />
             </div>
@@ -279,6 +291,12 @@ export function App() {
                 onSelectLocation={handleSelectLocation}
                 locationCounts={locationOptions.counts}
                 totalCount={allResources.length}
+                tutorialHighlightLocation={
+                  showTutorial && tutorialStep === 5 && !selectedLocation
+                    ? 'Rogers'
+                    : null
+                }
+                onMenuOpenChange={setIsLocationMenuOpen}
                 t={t}
               />
             </div>

@@ -9,6 +9,8 @@ interface CategoryFilterProps {
   onSelectCategory: (category: string | null) => void
   categoryCounts?: Record<string, number>
   totalCount?: number
+  tutorialHighlightCategory?: string | null
+  onMenuOpenChange?: (isOpen: boolean) => void
   t: Translations
 }
 
@@ -18,12 +20,18 @@ export function CategoryFilter({
   onSelectCategory,
   categoryCounts,
   totalCount,
+  tutorialHighlightCategory = null,
+  onMenuOpenChange,
   t,
 }: CategoryFilterProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const listboxId = useId()
   const labelId = useId()
+
+  useEffect(() => {
+    onMenuOpenChange?.(isOpen)
+  }, [isOpen, onMenuOpenChange])
 
   const selectedIndex = selectedCategory
     ? categories.indexOf(selectedCategory)
@@ -188,6 +196,7 @@ export function CategoryFilter({
           {/* Individual Category options */}
           {categories.map((category, index) => {
             const isSelected = selectedCategory === category
+            const isTutorialTarget = tutorialHighlightCategory === category
             const iconName = CATEGORY_ICONS[index] || 'apps'
             const count = categoryCounts?.[category]
 
@@ -196,6 +205,7 @@ export function CategoryFilter({
                 key={category}
                 type="button"
                 role="option"
+                data-tour={isTutorialTarget ? 'tutorial-category-option' : undefined}
                 aria-selected={isSelected}
                 onClick={() => handleSelect(category)}
                 className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-lg px-3.5 py-3 text-left text-base transition ${

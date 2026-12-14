@@ -176,6 +176,8 @@ interface TutorialOverlayProps {
   query?: string
   selectedCategory?: string | null
   selectedLocation?: string | null
+  isCategoryMenuOpen?: boolean
+  isLocationMenuOpen?: boolean
   defaultCategory?: string
   resultsCount?: number
   onSelectLanguage: (language: Language) => void
@@ -187,6 +189,7 @@ interface TutorialOverlayProps {
   onRegisterCardAdvance?: (fn: (() => void) | null) => void
   onFooterTourStageChange?: (stage: FooterTourStage | null) => void
   onRegisterFooterAdvance?: (fn: (() => void) | null) => void
+  onStepChange?: (stepIndex: number) => void
   onComplete: () => void
 }
 
@@ -361,6 +364,8 @@ export function TutorialOverlay({
   query = '',
   selectedCategory = null,
   selectedLocation = null,
+  isCategoryMenuOpen = false,
+  isLocationMenuOpen = false,
   defaultCategory = 'Food Pantries & Meals',
   resultsCount = 0,
   onSelectLanguage,
@@ -372,6 +377,7 @@ export function TutorialOverlay({
   onRegisterCardAdvance,
   onFooterTourStageChange,
   onRegisterFooterAdvance,
+  onStepChange,
   onComplete,
 }: TutorialOverlayProps) {
   const [stepIndex, setStepIndex] = useState(0)
@@ -400,6 +406,11 @@ export function TutorialOverlay({
   const activeFooterBubble = (FOOTER_BUBBLES[language] ?? FOOTER_BUBBLES.en)[activeFooterStage]
   const isLastStep = isStep10
   const isCenteredModal = isStep1 || isStep10
+
+  // Report active tutorial step to parent so dropdowns can highlight sample options
+  useEffect(() => {
+    onStepChange?.(isOpen ? stepIndex : -1)
+  }, [isOpen, stepIndex, onStepChange])
 
   // Mount the temporary sample card on the page only during Step 8
   useEffect(() => {
@@ -462,6 +473,9 @@ export function TutorialOverlay({
   const step5Done = isStep5 && !selectedCategory
   const step6Done = isStep6 && Boolean(selectedLocation) && resultsCount > 0
   const step7Done = isStep7 && !selectedLocation
+  const isHighlightingDropdownOption =
+    (isStep4 && !step4Done && isCategoryMenuOpen) ||
+    (isStep6 && !step6Done && isLocationMenuOpen)
 
   const isStepCompleted =
     step2Done || step3Done || step4Done || step5Done || step6Done || step7Done
@@ -569,6 +583,13 @@ export function TutorialOverlay({
     if (stepIndex === 3) {
       if (step4Done && measureResultsAndCard()) return
       setAccentRect(null)
+      if (isCategoryMenuOpen) {
+        const optionRect = measureBox('[data-tour="tutorial-category-option"]', 4)
+        if (optionRect) {
+          setSpotlightRect(optionRect)
+          return
+        }
+      }
       setSpotlightRect(measureBox('[data-tour="category-filter"]', 6))
       return
     }
@@ -582,6 +603,13 @@ export function TutorialOverlay({
     if (stepIndex === 5) {
       if (step6Done && measureResultsAndCard()) return
       setAccentRect(null)
+      if (isLocationMenuOpen) {
+        const optionRect = measureBox('[data-tour="tutorial-location-option"]', 4)
+        if (optionRect) {
+          setSpotlightRect(optionRect)
+          return
+        }
+      }
       setSpotlightRect(measureBox('[data-tour="location-filter"]', 6))
       return
     }
@@ -634,6 +662,8 @@ export function TutorialOverlay({
     step5Done,
     step6Done,
     step7Done,
+    isCategoryMenuOpen,
+    isLocationMenuOpen,
     activeCardStage,
     activeFooterStage,
   ])
@@ -789,6 +819,8 @@ export function TutorialOverlay({
     step5Done,
     step6Done,
     step7Done,
+    isCategoryMenuOpen,
+    isLocationMenuOpen,
     measureTarget,
   ])
 
@@ -1018,7 +1050,9 @@ export function TutorialOverlay({
       role="dialog"
       aria-modal={isCenteredModal ? true : undefined}
       aria-labelledby={titleId}
-      className="pointer-events-none fixed inset-0 z-20 text-slate-900"
+      className={`pointer-events-none fixed inset-0 text-slate-900 ${
+        isHighlightingDropdownOption || isCenteredModal ? 'z-40' : 'z-20'
+      }`}
     >
       {/* Backdrop: light dim while scrolling; full dim on centered modals; 4-sided pass-through frame once settled */}
       {isScrollingToTarget && !isCenteredModal ? (
@@ -1036,7 +1070,9 @@ export function TutorialOverlay({
           <div
             aria-hidden="true"
             style={{ top: 0, left: 0, right: 0, height: `${spotlightRect.top}px` }}
-            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+            className={`pointer-events-auto fixed bg-slate-900/60 ${
+              isHighlightingDropdownOption ? 'z-40' : 'z-20'
+            }`}
           />
           <div
             aria-hidden="true"
@@ -1046,7 +1082,9 @@ export function TutorialOverlay({
               width: `${spotlightRect.left}px`,
               height: `${spotlightRect.height}px`,
             }}
-            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+            className={`pointer-events-auto fixed bg-slate-900/60 ${
+              isHighlightingDropdownOption ? 'z-40' : 'z-20'
+            }`}
           />
           <div
             aria-hidden="true"
@@ -1056,7 +1094,9 @@ export function TutorialOverlay({
               right: 0,
               height: `${spotlightRect.height}px`,
             }}
-            className="pointer-events-auto fixed z-20 bg-slate-900/60"
+            className={`pointer-events-auto fixed bg-slate-900/60 ${
+              isHighlightingDropdownOption ? 'z-40' : 'z-20'
+            }`}
           />
           <div
             aria-hidden="true"
@@ -1066,7 +1106,9 @@ export function TutorialOverlay({
               right: 0,
               bottom: 0,
             }}
-            className="pointer-events-none fixed z-20 bg-slate-900/35"
+            className={`pointer-events-none fixed bg-slate-900/35 ${
+              isHighlightingDropdownOption ? 'z-40' : 'z-20'
+            }`}
           />
         </>
       )}
@@ -1081,7 +1123,9 @@ export function TutorialOverlay({
             width: `${spotlightRect.width}px`,
             height: `${spotlightRect.height}px`,
           }}
-          className="tutorial-ring pointer-events-none fixed z-20 rounded-[14px]"
+          className={`tutorial-ring pointer-events-none fixed rounded-[14px] ${
+            isHighlightingDropdownOption ? 'z-40' : 'z-20'
+          }`}
         />
       )}
 

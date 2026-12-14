@@ -10,6 +10,8 @@ interface LocationFilterProps {
   onSelectLocation: (location: string | null) => void
   locationCounts?: Record<string, number>
   totalCount?: number
+  tutorialHighlightLocation?: string | null
+  onMenuOpenChange?: (isOpen: boolean) => void
   t: Translations
 }
 
@@ -20,12 +22,24 @@ export function LocationFilter({
   onSelectLocation,
   locationCounts,
   totalCount,
+  tutorialHighlightLocation = null,
+  onMenuOpenChange,
   t,
 }: LocationFilterProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const highlightedOptionRef = useRef<HTMLButtonElement>(null)
   const listboxId = useId()
   const labelId = useId()
+
+  useEffect(() => {
+    onMenuOpenChange?.(isOpen)
+  }, [isOpen, onMenuOpenChange])
+
+  useEffect(() => {
+    if (!isOpen || !tutorialHighlightLocation) return
+    highlightedOptionRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [isOpen, tutorialHighlightLocation])
 
   const activeLabel =
     selectedLocation === REMOTE_LOCATION_KEY
@@ -189,13 +203,16 @@ export function LocationFilter({
           {/* Cities */}
           {cities.map((city) => {
             const isSelected = selectedLocation === city
+            const isTutorialTarget = tutorialHighlightLocation === city
             const count = locationCounts?.[city]
 
             return (
               <button
                 key={city}
+                ref={isTutorialTarget ? highlightedOptionRef : undefined}
                 type="button"
                 role="option"
+                data-tour={isTutorialTarget ? 'tutorial-location-option' : undefined}
                 aria-selected={isSelected}
                 onClick={() => handleSelect(city)}
                 className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-lg px-3.5 py-3 text-left text-base transition ${
