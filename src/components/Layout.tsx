@@ -113,7 +113,15 @@ export function Layout({
         {isPurposeOpen && (
           <div className="mx-auto max-w-5xl px-4 py-3 sm:px-6">
             <p className="text-sm leading-relaxed text-slate-800 sm:text-base">
-              {t.purposeBody}
+              {t.purposeBody.split(/\*\*(.+?)\*\*/g).map((part, idx) =>
+                idx % 2 === 1 ? (
+                  <strong key={idx} className="font-bold text-slate-950">
+                    {part}
+                  </strong>
+                ) : (
+                  part
+                ),
+              )}
             </p>
           </div>
         )}
