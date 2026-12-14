@@ -256,7 +256,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tutorialButtonLabel: 'Tutorial',
     purposeTitle: 'About this page',
     purposeBody:
-      'A local directory to help you find useful contacts for food, rent and utility help, and other community services, with a simple search system to quickly find what you need.',
+      'A local directory to help you find useful contacts for food, rent and utility help, and other community services, with a simple search system to quickly find what you need. Provided by the "Mother Theresa Conference" of the "Society of Saint Vincent de Paul".',
     shareResourceAria: (name) => `Share ${name}`,
     shareCopiedLabel: 'Copied!',
     shareMoreResources: 'More local resources',
@@ -314,7 +314,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tutorialButtonLabel: 'Tutorial',
     purposeTitle: 'Acerca de esta página',
     purposeBody:
-      'Un directorio local para ayudarle a encontrar contactos útiles para alimentos, ayuda con renta y recibos, y otros servicios comunitarios, con un sistema de búsqueda práctica para encontrar lo que necesita.',
+      'Un directorio local para ayudarle a encontrar contactos útiles para alimentos, ayuda con renta y recibos, y otros servicios comunitarios, con un sistema de búsqueda sencillo para encontrar rápidamente lo que necesita. Proporcionado por la "Conferencia Madre Teresa" de la "Sociedad de San Vicente de Paúl".',
     shareResourceAria: (name) => `Compartir ${name}`,
     shareCopiedLabel: '¡Copiado!',
     shareMoreResources: 'Más recursos locales',

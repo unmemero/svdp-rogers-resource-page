@@ -955,9 +955,9 @@ export function TutorialOverlay({
   const cardStyle: React.CSSProperties = {}
 
   if (isCenteredModal || !spotlightRect) {
-    cardStyle.top = '50%'
-    cardStyle.left = '50%'
-    cardStyle.transform = 'translate(-50%, -50%)'
+    cardStyle.inset = '0'
+    cardStyle.margin = 'auto'
+    cardStyle.height = 'fit-content'
   } else if (isStep9) {
     const anchor = accentRect ?? spotlightRect
     const bottomDistance = Math.max(16, viewport.height - spotlightRect.top + 18)
