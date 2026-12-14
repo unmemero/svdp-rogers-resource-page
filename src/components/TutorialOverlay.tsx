@@ -45,45 +45,45 @@ const FOOTER_BUBBLES: Record<
   en: {
     overview: {
       title: 'Helpful Buttons at the Bottom',
-      text: "At the bottom of the page you'll find extra tools to share, print, replay this guide, or reach us. Tap Next to see each one.",
+      text: 'Extra tools at the bottom to share, print, replay this guide, or reach us.',
     },
     qr: {
       title: 'Share QR Code',
-      text: 'Shows a QR code that someone nearby can scan with their phone camera to open this resource page.',
+      text: 'Shows a QR code others can scan to open this page.',
     },
     print: {
       title: 'Print Directory',
-      text: 'Creates a clean PDF list of the currently shown resources that you can save or print.',
+      text: 'Downloads a printable PDF of the listed resources.',
     },
     tutorial: {
       title: 'Tutorial',
-      text: 'Tap this button anytime if you want to replay this walkthrough.',
+      text: 'Tap anytime to replay this guide.',
     },
     contact: {
       title: 'Contact Us',
-      text: 'Opens your email app so you can suggest a new organization, report a wrong number, or send feedback.',
+      text: 'Email us to suggest a resource or report a correction.',
     },
   },
   es: {
     overview: {
       title: 'Botones útiles al final',
-      text: 'Al final de la página encontrará herramientas adicionales para compartir, imprimir, volver a ver esta guía o contactarnos. Toque Siguiente para ver cada uno.',
+      text: 'Herramientas al final para compartir, imprimir, repetir esta guía o contactarnos.',
     },
     qr: {
       title: 'Compartir código QR',
-      text: 'Muestra un código QR que otra persona puede escanear con la cámara de su teléfono para abrir esta página.',
+      text: 'Muestra un código QR para que otros abran esta página.',
     },
     print: {
       title: 'Imprimir directorio',
-      text: 'Crea una lista en PDF de los recursos mostrados para que pueda guardarla o imprimirla.',
+      text: 'Descarga un PDF imprimible de los recursos mostrados.',
     },
     tutorial: {
       title: 'Tutorial',
-      text: 'Toque este botón en cualquier momento si desea volver a ver esta guía.',
+      text: 'Toque en cualquier momento para volver a ver esta guía.',
     },
     contact: {
       title: 'Contáctenos',
-      text: 'Abre su aplicación de correo para sugerir una organización nueva, reportar un dato incorrecto o enviar comentarios.',
+      text: 'Escríbanos para sugerir un recurso o reportar un cambio.',
     },
   },
 }
@@ -95,77 +95,77 @@ const CARD_BUBBLES: Record<
   en: {
     overview: {
       title: "What's Inside Each Card",
-      text: "Here's an example card. Every card shows an organization's name, help categories, contact links, and helpful notes. Tap Next to go through each part.",
+      text: "Here's an example card with an organization's info. Tap Next to see each part.",
     },
     share: {
       title: 'Share Button',
-      text: "Tapping this lets you quickly send this organization's contact info by text, WhatsApp, or email (or copy it on a computer).",
+      text: 'Send this contact by text, WhatsApp, or email—or copy it on a computer.',
     },
     name: {
       title: 'Organization Name',
-      text: 'Shows the name of the group or program offering help.',
+      text: 'The name of the organization or program.',
     },
     categories: {
       title: 'Category Tags',
-      text: 'Shows the types of help they offer. Tapping a tag filters the list to that category.',
+      text: 'Types of help offered. Tap a tag to filter by that category.',
     },
     phone: {
       title: 'Phone Number',
-      text: 'Tapping this opens your phone app ready to dial the organization.',
+      text: 'Tap to open your phone app ready to call.',
     },
     address: {
       title: 'Address',
-      text: 'Tapping this opens Google Maps so you can see where it is and get directions.',
+      text: 'Tap to open Google Maps for directions.',
     },
     website: {
       title: 'Website',
-      text: "Tapping this opens the organization's website in a new browser tab.",
+      text: 'Tap to open their website in a new tab.',
     },
     email: {
       title: 'Email',
-      text: 'Tapping this opens your email app ready to write them a message.',
+      text: 'Tap to open your email app ready to write.',
     },
     notes: {
       title: 'Notes',
-      text: 'Extra helpful details like hours, days open, or what to bring.',
+      text: 'Extra details like hours, days open, or what to bring.',
     },
   },
   es: {
     overview: {
       title: 'Qué contiene cada tarjeta',
-      text: 'Aquí hay una tarjeta de ejemplo. Cada tarjeta muestra el nombre de la organización, sus categorías de ayuda, enlaces de contacto y notas útiles. Toque Siguiente para ver cada parte.',
+      text: 'Esta es una tarjeta de ejemplo. Toque Siguiente para ver cada parte.',
     },
     share: {
       title: 'Botón de compartir',
-      text: 'Al tocarlo puede enviar rápidamente el contacto de esta organización por mensaje de texto, WhatsApp o correo (o copiarlo en una computadora).',
+      text: 'Envíe este contacto por texto, WhatsApp o correo, o cópielo en su computadora.',
     },
     name: {
       title: 'Nombre de la organización',
-      text: 'Muestra el nombre del grupo o programa que ofrece ayuda.',
+      text: 'El nombre de la organización o programa.',
     },
     categories: {
       title: 'Etiquetas de categoría',
-      text: 'Muestran los tipos de ayuda que ofrecen. Al tocar una etiqueta se filtra la lista a esa categoría.',
+      text: 'Tipos de ayuda. Toque una etiqueta para filtrar esa categoría.',
     },
     phone: {
       title: 'Teléfono',
-      text: 'Al tocarlo se abre su aplicación de teléfono listo para llamar.',
+      text: 'Toque para abrir su teléfono listo para llamar.',
     },
     address: {
       title: 'Dirección',
-      text: 'Al tocarla se abre Google Maps para ver dónde está y cómo llegar.',
+      text: 'Toque para abrir Google Maps y ver cómo llegar.',
     },
     website: {
       title: 'Sitio web',
-      text: 'Al tocarlo se abre la página web de la organización en una nueva pestaña.',
+      text: 'Toque para abrir su sitio web en una nueva pestaña.',
     },
     email: {
       title: 'Correo electrónico',
-      text: 'Al tocarlo se abre su aplicación de correo listo para escribirles.',
+      text: 'Toque para abrir su correo listo para escribir.',
     },
     notes: {
       title: 'Notas',
-      text: 'Detalles útiles adicionales como horarios, días de atención o qué llevar.',
+      text: 'Detalles útiles como horarios, días de atención o qué llevar.',
     },
   },
 }
@@ -294,7 +294,7 @@ const COPY: Record<
     footerPartOf: (current, total) => `Button ${current} of ${total}`,
     step10Title: "You're All Set!",
     step10Body:
-      'You know how to search, filter by category or city, read each card, and use the bottom tools. You can replay this guide anytime with the Tutorial button at the bottom.',
+      "You're ready to search, filter, and use every card. Replay anytime with the Tutorial button at the bottom.",
   },
   es: {
     stepOf: (current, total) => `Paso ${current} de ${total}`,
@@ -351,7 +351,7 @@ const COPY: Record<
     footerPartOf: (current, total) => `Botón ${current} de ${total}`,
     step10Title: '¡Todo listo!',
     step10Body:
-      'Ya sabe cómo buscar, filtrar por categoría o ciudad, leer cada tarjeta y usar los botones del final. Puede volver a ver esta guía cuando quiera con el botón Tutorial al final.',
+      'Ya puede buscar, filtrar y usar cada tarjeta. Repita esta guía cuando quiera con el botón Tutorial al final.',
   },
 }
 
@@ -1100,8 +1100,8 @@ export function TutorialOverlay({
         style={cardStyle}
         className={`tutorial-card-enter pointer-events-auto fixed z-50 rounded-2xl border-2 bg-white shadow-2xl ${
           isShortViewport && !isCenteredModal
-            ? 'max-h-[46dvh] overflow-y-auto p-4'
-            : 'p-5 sm:p-6'
+            ? 'max-h-[60dvh] overflow-y-auto p-4'
+            : 'p-4 sm:p-5'
         } ${
           isCenteredModal
             ? 'w-[calc(100vw-2rem)] max-w-md border-slate-200'
@@ -1112,23 +1112,23 @@ export function TutorialOverlay({
       >
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900 sm:text-sm">
+          <span className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-900">
             {copy.stepOf(stepIndex + 1, TOTAL_STEPS)}
           </span>
           <button
             type="button"
             onClick={() => handleFinish(false)}
             aria-label={copy.closeAria}
-            className="icon-button inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            className="icon-button inline-flex h-8 w-8 min-h-0 min-w-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
-            <MaterialIcon name="close" className="h-5 w-5" />
+            <MaterialIcon name="close" className="h-4 w-4" />
           </button>
         </div>
 
         {/* Title */}
         <h1
           id={titleId}
-          className="mt-3 text-xl font-bold text-slate-900 sm:text-2xl"
+          className="mt-2 text-lg font-bold text-slate-900 sm:text-xl"
         >
           {getStepTitle()}
         </h1>
@@ -1268,15 +1268,15 @@ export function TutorialOverlay({
 
         {/* Step 8: Speech bubble explaining the currently highlighted section of the sample card on the page */}
         {isStep8 && (
-          <div className="mt-2">
-            <p className="text-base leading-relaxed text-slate-700">
+          <div className="mt-1.5">
+            <p className="text-sm leading-snug text-slate-700 sm:text-base">
               {activeCardBubble.text}
             </p>
 
-            {/* Sub-progress bar for Overview + 7 card parts */}
+            {/* Sub-progress bar for Overview + card parts */}
             <div
               aria-hidden="true"
-              className="mt-3 flex w-full items-center gap-1"
+              className="mt-2.5 flex w-full items-center gap-1"
             >
               {CARD_WALKTHROUGH.map((stage, idx) => (
                 <span
@@ -1291,7 +1291,7 @@ export function TutorialOverlay({
                 />
               ))}
             </div>
-            <p className="mt-1.5 text-right text-xs font-semibold text-slate-500">
+            <p className="mt-1 text-right text-xs font-semibold text-slate-500">
               {copy.cardPartOf(cardPartIndex + 1, CARD_WALKTHROUGH.length)}
             </p>
           </div>
@@ -1299,15 +1299,15 @@ export function TutorialOverlay({
 
         {/* Step 9: Speech bubble explaining each miscellaneous button at the bottom of the page */}
         {isStep9 && (
-          <div className="mt-2">
-            <p className="text-base leading-relaxed text-slate-700">
+          <div className="mt-1.5">
+            <p className="text-sm leading-snug text-slate-700 sm:text-base">
               {activeFooterBubble.text}
             </p>
 
             {/* Sub-progress bar for Overview + 4 footer buttons */}
             <div
               aria-hidden="true"
-              className="mt-3 flex w-full items-center gap-1"
+              className="mt-2.5 flex w-full items-center gap-1"
             >
               {FOOTER_WALKTHROUGH.map((stage, idx) => (
                 <span
@@ -1322,7 +1322,7 @@ export function TutorialOverlay({
                 />
               ))}
             </div>
-            <p className="mt-1.5 text-right text-xs font-semibold text-slate-500">
+            <p className="mt-1 text-right text-xs font-semibold text-slate-500">
               {copy.footerPartOf(footerPartIndex + 1, FOOTER_WALKTHROUGH.length)}
             </p>
           </div>
@@ -1330,8 +1330,8 @@ export function TutorialOverlay({
 
         {/* Step 10: Final "I'm Ready!" centered modal */}
         {isStep10 && (
-          <div className="mt-2">
-            <p className="text-base leading-relaxed text-slate-700">
+          <div className="mt-1.5">
+            <p className="text-sm leading-snug text-slate-700 sm:text-base">
               {copy.step10Body}
             </p>
           </div>
@@ -1340,7 +1340,7 @@ export function TutorialOverlay({
         {/* Step dots */}
         <div
           aria-hidden="true"
-          className="mt-3.5 flex items-center justify-center gap-1.5"
+          className="mt-3 flex items-center justify-center gap-1.5"
         >
           {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
             <span
@@ -1353,12 +1353,12 @@ export function TutorialOverlay({
         </div>
 
         {/* Navigation actions */}
-        <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="mt-3.5 flex items-center justify-between gap-2.5">
           {isStep1 ? (
             <button
               type="button"
               onClick={() => handleFinish(false)}
-              className="min-h-[48px] rounded-xl px-4 py-2.5 text-base font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="min-h-[40px] rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:text-base"
             >
               {copy.skip}
             </button>
@@ -1366,7 +1366,7 @@ export function TutorialOverlay({
             <button
               type="button"
               onClick={handleBack}
-              className="min-h-[48px] rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-base font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="min-h-[40px] rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:text-base"
             >
               {copy.back}
             </button>
@@ -1375,7 +1375,7 @@ export function TutorialOverlay({
           <button
             type="button"
             onClick={handleNext}
-            className={`min-h-[48px] flex-1 rounded-xl px-5 py-2.5 text-base font-bold text-white shadow-sm transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:flex-none ${
+            className={`min-h-[40px] flex-1 rounded-xl px-4 py-2 text-sm font-bold text-white shadow-sm transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:flex-none sm:text-base ${
               isStepCompleted || isStep10
                 ? 'bg-emerald-700 hover:bg-emerald-800'
                 : 'bg-sky-800 hover:bg-sky-700'
