@@ -38,11 +38,7 @@ export function ResourceCard({
   onPreviewPartClick,
 }: ResourceCardProps) {
   const partClass = (part: CardPart) =>
-    highlightedPart === part
-      ? `rounded-lg bg-amber-100/90 ring-2 ring-amber-500 px-2 py-1.5 -mx-2 transition-all duration-300 shadow-sm ${
-          onPreviewPartClick ? 'cursor-pointer' : ''
-        }`
-      : 'transition-all duration-300'
+    highlightedPart === part && onPreviewPartClick ? 'cursor-pointer' : ''
 
   const handlePartClick = (part: CardPart) =>
     isPreview && highlightedPart === part && onPreviewPartClick

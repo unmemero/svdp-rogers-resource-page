@@ -370,6 +370,7 @@ export function TutorialOverlay({
   const [footerPartIndex, setFooterPartIndex] = useState(0)
   const [spotlightRect, setSpotlightRect] = useState<SpotlightRect | null>(null)
   const [accentRect, setAccentRect] = useState<SpotlightRect | null>(null)
+  const [isScrollingToTarget, setIsScrollingToTarget] = useState(false)
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const titleId = useId()
 
@@ -571,23 +572,17 @@ export function TutorialOverlay({
     }
 
     if (stepIndex === 7) {
-      setSpotlightRect(measureBox('[data-tour="sample-card"]', 8))
-      if (activeCardStage !== 'overview') {
-        const partEl = document.querySelector<HTMLElement>(
-          `[data-tour="sample-card"] [data-tour-part="${activeCardStage}"]`,
-        )
-        if (partEl) {
-          const pRect = partEl.getBoundingClientRect()
-          setAccentRect({
-            top: Math.max(4, pRect.top - 4),
-            left: Math.max(4, pRect.left - 4),
-            width: Math.min(vw - 8, pRect.width + 8),
-            height: pRect.height + 8,
-          })
-          return
-        }
-      }
       setAccentRect(null)
+      if (activeCardStage === 'overview') {
+        setSpotlightRect(measureBox('[data-tour="sample-card"]', 8))
+      } else {
+        setSpotlightRect(
+          measureBox(
+            `[data-tour="sample-card"] [data-tour-part="${activeCardStage}"]`,
+            6,
+          ),
+        )
+      }
       return
     }
 
@@ -622,106 +617,140 @@ export function TutorialOverlay({
     activeFooterStage,
   ])
 
-  // Position active target cleanly near top of viewport and keep spotlight synced
+  // Auto-dismiss mobile keyboard once the user finishes typing a practice word on Step 2
+  useEffect(() => {
+    if (!isOpen || !step2Done) return
+    const input = document.querySelector<HTMLInputElement>('[data-tour="search"] input')
+    if (input && document.activeElement === input) {
+      input.blur()
+    }
+  }, [isOpen, step2Done])
+
+  // First scroll smoothly to the target area, then measure and highlight it
   useEffect(() => {
     if (!isOpen) return
 
     let selector: string | null = null
-    let smooth = false
 
     if (isStep2) {
       selector = step2Done ? '[data-tour="results-count"]' : '[data-tour="search"]'
-      smooth = step2Done
     } else if (isStep3) {
       selector = step3Done ? '[data-tour="results-count"]' : '[data-tour="search"]'
-      smooth = step3Done
     } else if (isStep4) {
       selector = step4Done ? '[data-tour="results-count"]' : '[data-tour="category-filter"]'
-      smooth = step4Done
     } else if (isStep5) {
       selector = step5Done ? '[data-tour="results-count"]' : '[data-tour="category-filter"]'
-      smooth = step5Done
     } else if (isStep6) {
       selector = step6Done ? '[data-tour="results-count"]' : '[data-tour="location-filter"]'
-      smooth = step6Done
     } else if (isStep7) {
       selector = step7Done ? '[data-tour="results-count"]' : '[data-tour="location-filter"]'
-      smooth = step7Done
     } else if (isStep8) {
       selector =
         activeCardStage === 'overview'
           ? '[data-tour="sample-card"]'
           : `[data-tour="sample-card"] [data-tour-part="${activeCardStage}"]`
-      smooth = true
     } else if (isStep9) {
       selector = '[data-tour="footer-actions"]'
-      smooth = true
     }
 
-    const scrollToTarget = () => {
+    let cancelled = false
+    let settled = false
+    let liveListenersAttached = false
+    let idleTimer: ReturnType<typeof setTimeout> | undefined
+    let maxTimer: ReturnType<typeof setTimeout> | undefined
+
+    const attachLiveListeners = () => {
+      if (liveListenersAttached || cancelled) return
+      liveListenersAttached = true
+      window.addEventListener('resize', measureTarget)
+      window.addEventListener('scroll', measureTarget, true)
+      window.visualViewport?.addEventListener('resize', measureTarget)
+    }
+
+    const onScrollTick = () => {
+      if (idleTimer) clearTimeout(idleTimer)
+      idleTimer = setTimeout(finishScroll, 110)
+    }
+
+    const finishScroll = () => {
+      if (settled || cancelled) return
+      settled = true
+      if (idleTimer) clearTimeout(idleTimer)
+      if (maxTimer) clearTimeout(maxTimer)
+      window.removeEventListener('scroll', onScrollTick, true)
+      window.removeEventListener('scrollend', finishScroll)
+      measureTarget()
+      setIsScrollingToTarget(false)
+      attachLiveListeners()
+    }
+
+    const getTargetScrollY = (): number | null => {
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      )
       if (isStep9) {
-        window.scrollTo({
-          top: document.documentElement.scrollHeight,
-          behavior: 'smooth',
-        })
-        return
+        return maxScroll
       }
       if (!selector) {
-        window.scrollTo(0, 0)
-        return
+        return 0
       }
       const el = document.querySelector<HTMLElement>(selector)
-      if (el) {
-        const rect = el.getBoundingClientRect()
-        const elTopInDoc = rect.top + window.scrollY
-        const isSmall = window.innerWidth < 640
-        const topOffset =
-          isStep8 && activeCardStage !== 'overview'
-            ? isSmall
-              ? 88
-              : 140
-            : isSmall
-              ? 16
-              : 72
-        if (smooth) {
-          window.scrollTo({
-            top: Math.max(0, elTopInDoc - topOffset),
-            behavior: 'smooth',
-          })
-        } else {
-          window.scrollTo(0, Math.max(0, elTopInDoc - topOffset))
-        }
-      }
+      if (!el) return null
+      const rect = el.getBoundingClientRect()
+      const elTopInDoc = rect.top + window.scrollY
+      const isSmall = window.innerWidth < 640
+      const topOffset =
+        isStep8 && activeCardStage !== 'overview'
+          ? isSmall
+            ? 88
+            : 140
+          : isSmall
+            ? 16
+            : 72
+      return Math.min(maxScroll, Math.max(0, elTopInDoc - topOffset))
     }
 
-    scrollToTarget()
-
     const raf = requestAnimationFrame(() => {
-      scrollToTarget()
-      measureTarget()
+      if (cancelled) return
+      const targetY = getTargetScrollY()
+
+      if (isCenteredModal) {
+        if (targetY !== null && Math.abs(window.scrollY - targetY) > 8) {
+          window.scrollTo(0, targetY)
+        }
+        finishScroll()
+        return
+      }
+
+      if (targetY !== null && Math.abs(window.scrollY - targetY) > 8) {
+        setIsScrollingToTarget(true)
+        window.addEventListener('scroll', onScrollTick, true)
+        window.addEventListener('scrollend', finishScroll, { once: true })
+        window.scrollTo({ top: targetY, behavior: 'smooth' })
+        idleTimer = setTimeout(finishScroll, 180)
+        maxTimer = setTimeout(finishScroll, 550)
+      } else {
+        finishScroll()
+      }
     })
-    const earlyTimer =
-      isStep8 || isStep9
-        ? setTimeout(() => {
-            scrollToTarget()
-            measureTarget()
-          }, 80)
-        : undefined
-    const timer = smooth ? setTimeout(measureTarget, 380) : undefined
-    window.addEventListener('resize', measureTarget)
-    window.addEventListener('scroll', measureTarget, true)
-    window.visualViewport?.addEventListener('resize', measureTarget)
 
     return () => {
+      cancelled = true
       cancelAnimationFrame(raf)
-      if (earlyTimer) clearTimeout(earlyTimer)
-      if (timer) clearTimeout(timer)
-      window.removeEventListener('resize', measureTarget)
-      window.removeEventListener('scroll', measureTarget, true)
-      window.visualViewport?.removeEventListener('resize', measureTarget)
+      if (idleTimer) clearTimeout(idleTimer)
+      if (maxTimer) clearTimeout(maxTimer)
+      window.removeEventListener('scroll', onScrollTick, true)
+      window.removeEventListener('scrollend', finishScroll)
+      if (liveListenersAttached) {
+        window.removeEventListener('resize', measureTarget)
+        window.removeEventListener('scroll', measureTarget, true)
+        window.visualViewport?.removeEventListener('resize', measureTarget)
+      }
     }
   }, [
     isOpen,
+    isCenteredModal,
     isStep2,
     isStep3,
     isStep4,
@@ -866,10 +895,9 @@ export function TutorialOverlay({
     }
   }
 
-  // Card positioning: centered on Step 1; above footer on Step 9; docked bottom on mobile; beside/below target on desktop
+  // Card positioning: centered on Step 1 & Step 10; above footer on Step 9; docked bottom on mobile; beside/below target on desktop
   const isMobile = viewport.width > 0 && viewport.width < 640
   const cardStyle: React.CSSProperties = {}
-  let bubbleArrow: 'up' | 'left' | 'down' | null = null
 
   if (isCenteredModal || !spotlightRect) {
     cardStyle.top = '50%'
@@ -889,36 +917,34 @@ export function TutorialOverlay({
       cardStyle.width = `${cardWidth}px`
       cardStyle.left = `${clampedLeft}px`
     }
-    bubbleArrow = 'down'
   } else if (isMobile) {
     cardStyle.left = '16px'
     cardStyle.right = '16px'
-    cardStyle.bottom = '16px'
-    bubbleArrow = 'up'
+    if (isStep2 && !step2Done) {
+      cardStyle.top = `${spotlightRect.top + spotlightRect.height + 14}px`
+    } else {
+      cardStyle.bottom = '16px'
+    }
   } else {
     const sideSpace = viewport.width - (spotlightRect.left + spotlightRect.width)
     if (isStep8 && sideSpace >= 360) {
-      const cardWidth = Math.min(400, sideSpace - 36)
-      const anchor = accentRect ?? spotlightRect
+      const cardWidth = Math.min(400, sideSpace - 44)
       cardStyle.width = `${cardWidth}px`
-      cardStyle.left = `${spotlightRect.left + spotlightRect.width + 20}px`
+      cardStyle.left = `${spotlightRect.left + spotlightRect.width + 28}px`
       cardStyle.top = `${Math.max(
         16,
-        Math.min(anchor.top - 16, Math.max(16, viewport.height - 300)),
+        Math.min(spotlightRect.top - 16, Math.max(16, viewport.height - 300)),
       )}px`
-      bubbleArrow = 'left'
     } else {
-      const anchor = isStep8 && accentRect ? accentRect : spotlightRect
       const cardWidth = Math.min(440, viewport.width - 32)
-      const idealLeft = anchor.left + anchor.width / 2 - cardWidth / 2
+      const idealLeft = spotlightRect.left + spotlightRect.width / 2 - cardWidth / 2
       const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
       cardStyle.width = `${cardWidth}px`
       cardStyle.left = `${clampedLeft}px`
       cardStyle.top = `${Math.min(
-        anchor.top + anchor.height + 18,
+        spotlightRect.top + spotlightRect.height + 18,
         Math.max(16, viewport.height - 280),
       )}px`
-      bubbleArrow = 'up'
     }
   }
 
@@ -947,8 +973,13 @@ export function TutorialOverlay({
       aria-labelledby={titleId}
       className="pointer-events-none fixed inset-0 z-20 text-slate-900"
     >
-      {/* Backdrop: full dimming on Step 1 & Step 8; 4-sided pass-through frame on interactive steps (z-20 so z-30 dropdowns open cleanly above it) */}
-      {isCenteredModal || !spotlightRect ? (
+      {/* Backdrop: light dim while scrolling; full dim on centered modals; 4-sided pass-through frame once settled */}
+      {isScrollingToTarget && !isCenteredModal ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-20 bg-slate-900/25 transition-opacity duration-150"
+        />
+      ) : isCenteredModal || !spotlightRect ? (
         <div
           aria-hidden="true"
           className="pointer-events-auto fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px]"
@@ -993,8 +1024,8 @@ export function TutorialOverlay({
         </>
       )}
 
-      {/* Pulsing highlight ring around active element */}
-      {spotlightRect && (
+      {/* Pulsing highlight ring around active element (shown only after scroll settles) */}
+      {!isScrollingToTarget && spotlightRect && (
         <div
           aria-hidden="true"
           style={{
@@ -1003,12 +1034,12 @@ export function TutorialOverlay({
             width: `${spotlightRect.width}px`,
             height: `${spotlightRect.height}px`,
           }}
-          className="tutorial-ring pointer-events-none fixed z-20 rounded-[14px] transition-all duration-200"
+          className="tutorial-ring pointer-events-none fixed z-20 rounded-[14px]"
         />
       )}
 
-      {/* Extra amber highlight directly around the live Results Count or '×' Clear button on the page */}
-      {accentRect && !isStep8 && !isStep9 && (
+      {/* Extra glowy blue highlight directly around the live Results Count or '×' Clear button on the page */}
+      {!isScrollingToTarget && accentRect && !isStep8 && !isStep9 && (
         <div
           aria-hidden="true"
           style={{
@@ -1017,11 +1048,12 @@ export function TutorialOverlay({
             width: `${accentRect.width}px`,
             height: `${accentRect.height}px`,
           }}
-          className="pointer-events-none fixed z-20 rounded-lg bg-amber-300/35 ring-2 ring-amber-500 transition-all duration-200"
+          className="pointer-events-none fixed z-20 rounded-lg bg-sky-400/15 ring-2 ring-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.6)]"
         />
       )}
 
       {/* Interactive Guide Card / Speech Bubble (z-50) */}
+      {(!isScrollingToTarget || isCenteredModal) && (
       <div
         key={
           isStep8
@@ -1035,44 +1067,10 @@ export function TutorialOverlay({
           isCenteredModal
             ? 'w-[calc(100vw-2rem)] max-w-md border-slate-200'
             : isStep8 || isStep9
-              ? 'border-amber-400'
+              ? 'border-sky-400'
               : 'border-slate-200'
         }`}
       >
-        {/* Pointer arrow toward the highlighted element */}
-        {bubbleArrow === 'up' && (
-          <div
-            aria-hidden="true"
-            className={`tutorial-arrow-up pointer-events-none absolute -top-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full text-white shadow-md ${
-              isStep8 ? 'bg-amber-500' : 'bg-sky-600'
-            }`}
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
-            </svg>
-          </div>
-        )}
-        {bubbleArrow === 'left' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-7 -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-white shadow-md"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-            </svg>
-          </div>
-        )}
-        {bubbleArrow === 'down' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-3.5 left-1/2 -ml-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-white shadow-md"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
-            </svg>
-          </div>
-        )}
-
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900 sm:text-sm">
@@ -1246,9 +1244,9 @@ export function TutorialOverlay({
                   key={stage}
                   className={`h-1.5 flex-1 rounded-full transition-all ${
                     idx === cardPartIndex
-                      ? 'bg-amber-500'
+                      ? 'bg-sky-600'
                       : idx < cardPartIndex
-                        ? 'bg-amber-300'
+                        ? 'bg-sky-300'
                         : 'bg-slate-200'
                   }`}
                 />
@@ -1277,9 +1275,9 @@ export function TutorialOverlay({
                   key={stage}
                   className={`h-1.5 flex-1 rounded-full transition-all ${
                     idx === footerPartIndex
-                      ? 'bg-amber-500'
+                      ? 'bg-sky-600'
                       : idx < footerPartIndex
-                        ? 'bg-amber-300'
+                        ? 'bg-sky-300'
                         : 'bg-slate-200'
                   }`}
                 />
@@ -1348,6 +1346,7 @@ export function TutorialOverlay({
           </button>
         </div>
       </div>
+      )}
     </div>
   )
 }

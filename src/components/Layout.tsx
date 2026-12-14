@@ -60,7 +60,7 @@ export function Layout({
 
   const footerItemClass = (part: Exclude<FooterTourStage, 'overview'>) =>
     tutorialFooterStage === part
-      ? 'inline-flex rounded-xl bg-amber-100/90 p-1.5 -m-1.5 ring-2 ring-amber-500 shadow-sm cursor-pointer transition-all duration-300'
+      ? 'inline-flex rounded-xl bg-sky-50/90 p-1.5 -m-1.5 ring-2 ring-sky-400 shadow-[0_0_18px_rgba(56,189,248,0.65)] cursor-pointer transition-all duration-300'
       : 'inline-flex transition-all duration-300'
 
   const handleFooterCapture =
