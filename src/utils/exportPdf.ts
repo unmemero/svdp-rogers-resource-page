@@ -25,7 +25,7 @@ export async function exportResourcesToPdf({
   ])
 
   const doc = new jsPDF({
-    orientation: 'portrait',
+    orientation: 'landscape',
     unit: 'pt',
     format: 'letter',
   })
@@ -68,31 +68,24 @@ export async function exportResourcesToPdf({
     maxWidth: pageWidth - marginX * 2,
   })
 
-  const rows = resources.map((r) => {
-    const contactLines: string[] = []
-    if (r.phone) contactLines.push(r.phone)
-    if (r.email) contactLines.push(r.email)
-    if (r.website) contactLines.push(r.website)
-
-    const locationAndNotes: string[] = []
-    if (r.address) locationAndNotes.push(r.address)
-    if (r.notes) locationAndNotes.push(r.notes)
-
-    return [
-      r.name,
-      r.categories.join(', '),
-      contactLines.join('\n') || '—',
-      locationAndNotes.join('\n') || '—',
-    ]
-  })
+  const rows = resources.map((r) => [
+    r.name,
+    r.categories.length > 0
+      ? r.categories.map((c) => `• ${c}`).join('\n')
+      : '—',
+    r.phone || '—',
+    r.email || '—',
+    r.address || '—',
+    r.notes || '—',
+  ])
 
   autoTable(doc, {
-    startY: 92,
-    margin: { left: marginX, right: marginX, bottom: 42 },
+    startY: 88,
+    margin: { left: marginX, right: marginX, bottom: 40 },
     head: [
       language === 'en'
-        ? ['Organization', 'Categories', 'Contact', 'Address & Notes']
-        : ['Organización', 'Categorías', 'Contacto', 'Dirección y Notas'],
+        ? ['Organization', 'Categories', 'Phone', 'Email', 'Address', 'Notes']
+        : ['Organización', 'Categorías', 'Teléfono', 'Correo', 'Dirección', 'Notas'],
     ],
     body: rows,
     styles: {
@@ -113,10 +106,12 @@ export async function exportResourcesToPdf({
       fillColor: [248, 250, 252],
     },
     columnStyles: {
-      0: { cellWidth: 135, fontStyle: 'bold' },
-      1: { cellWidth: 110 },
-      2: { cellWidth: 145 },
-      3: { cellWidth: 'auto' },
+      0: { cellWidth: 120, fontStyle: 'bold' },
+      1: { cellWidth: 115 },
+      2: { cellWidth: 82 },
+      3: { cellWidth: 118 },
+      4: { cellWidth: 120 },
+      5: { cellWidth: 'auto' },
     },
     didDrawPage: (data) => {
       const pageCount = doc.getNumberOfPages()
@@ -133,8 +128,19 @@ export async function exportResourcesToPdf({
     },
   })
 
-  const slug = selectedCategory
-    ? selectedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-    : 'all'
+  const slugParts: string[] = []
+  if (selectedCategory) {
+    slugParts.push(
+      selectedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    )
+  }
+  if (selectedLocation) {
+    const locSlug =
+      selectedLocation === REMOTE_LOCATION_KEY
+        ? 'phone-online'
+        : selectedLocation.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    slugParts.push(locSlug)
+  }
+  const slug = slugParts.length > 0 ? slugParts.join('-') : 'all'
   doc.save(`svdp-rogers-resources-${slug}.pdf`)
 }

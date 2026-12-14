@@ -63,4 +63,9 @@ export interface Translations {
   shareResourceAria: (name: string) => string
   shareCopiedLabel: string
   shareMoreResources: string
+  printModalTitle: string
+  printModalDescription: string
+  printMatchingCount: (count: number) => string
+  printResetFilters: string
+  printConfirmLabel: string
 }

@@ -17,7 +17,6 @@ import englishData from './data/english.json'
 import spanishData from './data/spanish.json'
 import { useSearch, useSearchNotices } from './hooks/useSearch'
 import type { Language, PageSize, Resource } from './types'
-import { exportResourcesToPdf } from './utils/exportPdf'
 import { getLocationOptions } from './utils/location'
 
 const RESOURCES_BY_LANG: Record<Language, Resource[]> = {
@@ -88,7 +87,6 @@ export function App() {
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
   const [pageSize, setPageSize] = useState<PageSize>(10)
   const [currentPage, setCurrentPage] = useState(1)
-  const [isExportingPdf, setIsExportingPdf] = useState(false)
   const filterSectionRef = useRef<HTMLDivElement>(null)
   const advanceCardStepRef = useRef<(() => void) | null>(null)
   const advanceFooterStepRef = useRef<(() => void) | null>(null)
@@ -211,23 +209,6 @@ export function App() {
     setCurrentPage(1)
   }
 
-  const handleDownloadPdf = async () => {
-    if (isExportingPdf || filteredResources.length === 0) return
-    setIsExportingPdf(true)
-    try {
-      await exportResourcesToPdf({
-        resources: filteredResources,
-        language,
-        t,
-        selectedCategory,
-        selectedLocation,
-        query,
-      })
-    } finally {
-      setIsExportingPdf(false)
-    }
-  }
-
   const handlePageSizeChange = (newSize: PageSize) => {
     setPageSize(newSize)
     setCurrentPage(1)
@@ -238,9 +219,12 @@ export function App() {
       language={language}
       t={t}
       onToggleLanguage={handleToggleLanguage}
-      onDownloadPdf={handleDownloadPdf}
-      isExportingPdf={isExportingPdf}
-      canExportPdf={filteredResources.length > 0}
+      allResources={allResources}
+      categories={CATEGORIES[language]}
+      cities={locationOptions.cities}
+      hasRemote={locationOptions.hasRemote}
+      selectedCategory={selectedCategory}
+      selectedLocation={selectedLocation}
       onOpenTutorial={handleOpenTutorial}
       tutorialFooterStage={showTutorial ? tutorialFooterStage : null}
       onTutorialFooterClick={() => advanceFooterStepRef.current?.()}

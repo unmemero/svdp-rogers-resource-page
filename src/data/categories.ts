@@ -260,6 +260,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     shareResourceAria: (name) => `Share ${name}`,
     shareCopiedLabel: 'Copied!',
     shareMoreResources: 'More local resources',
+    printModalTitle: 'Print Directory',
+    printModalDescription:
+      'Choose a category, location, or both—or leave both set to All to print the full directory.',
+    printMatchingCount: (count) =>
+      count === 0
+        ? 'No resources match these filters'
+        : `${count} ${count === 1 ? 'resource' : 'resources'} will be included`,
+    printResetFilters: 'Show all',
+    printConfirmLabel: 'Download PDF',
   },
   es: {
     siteTitle: 'Sociedad de San Vicente de Paúl - Rogers, AR',
@@ -309,5 +318,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     shareResourceAria: (name) => `Compartir ${name}`,
     shareCopiedLabel: '¡Copiado!',
     shareMoreResources: 'Más recursos locales',
+    printModalTitle: 'Imprimir Directorio',
+    printModalDescription:
+      'Elija una categoría, una ubicación o ambas, o déjelas en Todas para imprimir el directorio completo.',
+    printMatchingCount: (count) =>
+      count === 0
+        ? 'Ningún recurso coincide con estos filtros'
+        : `Se incluirán ${count} ${count === 1 ? 'recurso' : 'recursos'}`,
+    printResetFilters: 'Ver todos',
+    printConfirmLabel: 'Descargar PDF',
   },
 }

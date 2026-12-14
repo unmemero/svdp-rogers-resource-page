@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { LAST_UPDATED, LAST_UPDATED_ES } from '../data/categories'
-import type { Language, Translations } from '../types'
+import type { Language, Resource, Translations } from '../types'
 import { FeedbackButton } from './FeedbackButton'
 import { Header } from './Header'
 import { MaterialIcon } from './MaterialIcon'
+import { PrintDirectoryModal } from './PrintDirectoryModal'
 import { QrCodeModal } from './QrCodeModal'
 import type { FooterTourStage } from './TutorialOverlay'
 
@@ -22,9 +23,12 @@ interface LayoutProps {
   language: Language
   t: Translations
   onToggleLanguage: () => void
-  onDownloadPdf?: () => void
-  isExportingPdf?: boolean
-  canExportPdf?: boolean
+  allResources?: Resource[]
+  categories?: readonly string[]
+  cities?: string[]
+  hasRemote?: boolean
+  selectedCategory?: string | null
+  selectedLocation?: string | null
   onOpenTutorial?: () => void
   tutorialFooterStage?: FooterTourStage | null
   onTutorialFooterClick?: () => void
@@ -35,9 +39,12 @@ export function Layout({
   language,
   t,
   onToggleLanguage,
-  onDownloadPdf,
-  isExportingPdf = false,
-  canExportPdf = true,
+  allResources,
+  categories = [],
+  cities = [],
+  hasRemote = false,
+  selectedCategory = null,
+  selectedLocation = null,
   onOpenTutorial,
   tutorialFooterStage = null,
   onTutorialFooterClick,
@@ -133,23 +140,22 @@ export function Layout({
             >
               <QrCodeModal t={t} />
             </div>
-            {onDownloadPdf && canExportPdf && (
+            {allResources && allResources.length > 0 && (
               <div
                 data-tour-footer="print"
                 onClickCapture={handleFooterCapture('print')}
                 className={footerItemClass('print')}
               >
-                <button
-                  type="button"
-                  onClick={onDownloadPdf}
-                  disabled={isExportingPdf}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-800 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <MaterialIcon name="print" className="h-5 w-5 shrink-0 text-white" />
-                  <span>
-                    {isExportingPdf ? t.downloadingPdfLabel : t.downloadPdfLabel}
-                  </span>
-                </button>
+                <PrintDirectoryModal
+                  allResources={allResources}
+                  categories={categories}
+                  cities={cities}
+                  hasRemote={hasRemote}
+                  initialCategory={selectedCategory}
+                  initialLocation={selectedLocation}
+                  language={language}
+                  t={t}
+                />
               </div>
             )}
             {onOpenTutorial && (

@@ -2,4 +2,5 @@
 - [x] Make interactive tutorial overlay
 - [ ] Find out which orgs pay for meds
 - [ ] Find out which help with appliances
-- [ ] Share button
+- [X] Share button
+- [X] Enhance printing with filters and better format
