@@ -411,19 +411,31 @@ export function TutorialOverlay({
     onFooterTourStageChange?.(isOpen && isStep9 ? activeFooterStage : null)
   }, [isOpen, isStep9, activeFooterStage, onFooterTourStageChange])
 
-  // Allow tapping/clicking the highlighted card element to advance to the next part
+  // Allow tapping/clicking the highlighted card element to advance to the next part (or to Step 9 from Notes)
   useEffect(() => {
     if (!isOpen || !isStep8) {
       onRegisterCardAdvance?.(null)
       return
     }
     onRegisterCardAdvance?.(() => {
-      setCardPartIndex((prev) =>
-        prev < CARD_WALKTHROUGH.length - 1 ? prev + 1 : prev,
-      )
+      if (cardPartIndex < CARD_WALKTHROUGH.length - 1) {
+        setCardPartIndex((prev) => prev + 1)
+      } else {
+        onCardTourStageChange?.(null)
+        setFooterPartIndex(0)
+        onFooterTourStageChange?.('overview')
+        setStepIndex(8)
+      }
     })
     return () => onRegisterCardAdvance?.(null)
-  }, [isOpen, isStep8, onRegisterCardAdvance])
+  }, [
+    isOpen,
+    isStep8,
+    cardPartIndex,
+    onRegisterCardAdvance,
+    onCardTourStageChange,
+    onFooterTourStageChange,
+  ])
 
   // Allow tapping/clicking the highlighted footer button to advance to the next button (or to Step 10 from Contact Us)
   useEffect(() => {
