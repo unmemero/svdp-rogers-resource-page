@@ -700,14 +700,15 @@ export function TutorialOverlay({
       const rect = el.getBoundingClientRect()
       const elTopInDoc = rect.top + window.scrollY
       const isSmall = window.innerWidth < 640
+      const isShort = window.innerHeight < 700
       const topOffset =
         isStep8 && activeCardStage !== 'overview'
-          ? isSmall
-            ? 88
-            : 140
-          : isSmall
-            ? 16
-            : 72
+          ? isSmall || isShort
+            ? 24
+            : 88
+          : isSmall || isShort
+            ? 14
+            : 48
       return Math.min(maxScroll, Math.max(0, elTopInDoc - topOffset))
     }
 
@@ -895,8 +896,9 @@ export function TutorialOverlay({
     }
   }
 
-  // Card positioning: centered on Step 1 & Step 10; above footer on Step 9; docked bottom on mobile; beside/below target on desktop
+  // Card positioning: centered on Step 1 & Step 10; above footer on Step 9; smart non-overlapping placement on desktop & short viewports
   const isMobile = viewport.width > 0 && viewport.width < 640
+  const isShortViewport = viewport.height > 0 && viewport.height < 680
   const cardStyle: React.CSSProperties = {}
 
   if (isCenteredModal || !spotlightRect) {
@@ -906,7 +908,7 @@ export function TutorialOverlay({
   } else if (isStep9) {
     const anchor = accentRect ?? spotlightRect
     const bottomDistance = Math.max(16, viewport.height - spotlightRect.top + 18)
-    cardStyle.bottom = `${Math.min(bottomDistance, Math.max(16, viewport.height - 260))}px`
+    cardStyle.bottom = `${Math.min(bottomDistance, Math.max(16, viewport.height - 240))}px`
     if (isMobile) {
       cardStyle.left = '16px'
       cardStyle.right = '16px'
@@ -926,25 +928,49 @@ export function TutorialOverlay({
       cardStyle.bottom = '16px'
     }
   } else {
-    const sideSpace = viewport.width - (spotlightRect.left + spotlightRect.width)
-    if (isStep8 && sideSpace >= 360) {
-      const cardWidth = Math.min(400, sideSpace - 44)
+    const spaceBelow =
+      viewport.height - (spotlightRect.top + spotlightRect.height) - 24
+    const spaceAbove = spotlightRect.top - 24
+    const rightSpace = viewport.width - (spotlightRect.left + spotlightRect.width)
+    const leftSpace = spotlightRect.left
+
+    if ((isStep8 || spaceBelow < 260) && rightSpace >= 320) {
+      // Place cleanly beside the highlighted card on the right so it never overlaps
+      const cardWidth = Math.min(400, rightSpace - 36)
       cardStyle.width = `${cardWidth}px`
-      cardStyle.left = `${spotlightRect.left + spotlightRect.width + 28}px`
+      cardStyle.left = `${spotlightRect.left + spotlightRect.width + 20}px`
       cardStyle.top = `${Math.max(
         16,
-        Math.min(spotlightRect.top - 16, Math.max(16, viewport.height - 300)),
+        Math.min(spotlightRect.top, Math.max(16, viewport.height - 280)),
       )}px`
+    } else if (spaceBelow < 260 && leftSpace >= 320) {
+      // Place cleanly to the left of the highlighted element
+      const cardWidth = Math.min(400, leftSpace - 36)
+      cardStyle.width = `${cardWidth}px`
+      cardStyle.left = `${Math.max(16, spotlightRect.left - cardWidth - 20)}px`
+      cardStyle.top = `${Math.max(
+        16,
+        Math.min(spotlightRect.top, Math.max(16, viewport.height - 280)),
+      )}px`
+    } else if (spaceBelow < 240 && spaceAbove >= 220) {
+      // Place cleanly above the highlighted element
+      const cardWidth = Math.min(440, viewport.width - 32)
+      const idealLeft = spotlightRect.left + spotlightRect.width / 2 - cardWidth / 2
+      const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
+      cardStyle.width = `${cardWidth}px`
+      cardStyle.left = `${clampedLeft}px`
+      cardStyle.bottom = `${viewport.height - spotlightRect.top + 16}px`
     } else {
       const cardWidth = Math.min(440, viewport.width - 32)
       const idealLeft = spotlightRect.left + spotlightRect.width / 2 - cardWidth / 2
       const clampedLeft = Math.max(16, Math.min(idealLeft, viewport.width - cardWidth - 16))
       cardStyle.width = `${cardWidth}px`
       cardStyle.left = `${clampedLeft}px`
-      cardStyle.top = `${Math.min(
-        spotlightRect.top + spotlightRect.height + 18,
-        Math.max(16, viewport.height - 280),
-      )}px`
+      if (spaceBelow >= 240) {
+        cardStyle.top = `${spotlightRect.top + spotlightRect.height + 16}px`
+      } else {
+        cardStyle.bottom = '16px'
+      }
     }
   }
 
@@ -1063,7 +1089,11 @@ export function TutorialOverlay({
               : stepIndex
         }
         style={cardStyle}
-        className={`tutorial-card-enter pointer-events-auto fixed z-50 rounded-2xl border-2 bg-white p-5 shadow-2xl sm:p-6 ${
+        className={`tutorial-card-enter pointer-events-auto fixed z-50 rounded-2xl border-2 bg-white shadow-2xl ${
+          isShortViewport && !isCenteredModal
+            ? 'max-h-[46dvh] overflow-y-auto p-4'
+            : 'p-5 sm:p-6'
+        } ${
           isCenteredModal
             ? 'w-[calc(100vw-2rem)] max-w-md border-slate-200'
             : isStep8 || isStep9
